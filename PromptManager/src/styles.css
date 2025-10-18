@@ -1,7 +1,7 @@
 :root {
-  --color-primary: #0057ff;
+  --color-primary: #7f95c0;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #ffb703;
+  --color-secondary: #368f95;
   --color-accent: #06d6a0;
   --bg: #ffffff;
   --text: #111111;
@@ -33,9 +33,10 @@ body {
   font-weight: 600;
 }
 .row {
-  display:flex;
-  gap:8px;
-  align-items:center;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12;
 }
 .label {
   font-size: 13px;

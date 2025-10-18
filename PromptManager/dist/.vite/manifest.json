@@ -5,55 +5,55 @@
     "src": "../../../../../@crx/manifest",
     "isEntry": true
   },
-  "_browser-polyfill-DQnhcI3D.js": {
-    "file": "assets/browser-polyfill-DQnhcI3D.js",
+  "_browser-polyfill-pUwxThdB.js": {
+    "file": "assets/browser-polyfill-pUwxThdB.js",
     "name": "browser-polyfill"
   },
   "_styles-!~{004}~.js": {
-    "file": "assets/styles-CkKOy7vD.css",
+    "file": "assets/styles-D9XfzchQ.css",
     "src": "_styles-!~{004}~.js"
   },
-  "_styles-B8iRGY36.js": {
-    "file": "assets/styles-B8iRGY36.js",
+  "_styles-Dd7f6e-v.js": {
+    "file": "assets/styles-Dd7f6e-v.js",
     "name": "styles",
     "imports": [
-      "_browser-polyfill-DQnhcI3D.js"
+      "_browser-polyfill-pUwxThdB.js"
     ],
     "css": [
-      "assets/styles-CkKOy7vD.css"
+      "assets/styles-D9XfzchQ.css"
     ]
   },
   "content-script.ts-loader.js": {
-    "file": "assets/content-script.ts-loader-B05ts-zw.js",
+    "file": "assets/content-script.ts-loader-DVKk2duK.js",
     "src": "content-script.ts-loader.js"
   },
   "public/popup.html": {
-    "file": "assets/popup.html-B2O3LCkJ.js",
+    "file": "assets/popup.html-DKUBYcl2.js",
     "name": "popup.html",
     "src": "public/popup.html",
     "isEntry": true,
     "imports": [
-      "_styles-B8iRGY36.js",
-      "_browser-polyfill-DQnhcI3D.js"
+      "_styles-Dd7f6e-v.js",
+      "_browser-polyfill-pUwxThdB.js"
     ]
   },
   "src/background.ts": {
-    "file": "assets/background.ts-CbDBoVLY.js",
+    "file": "assets/background.ts-N-cNqxhV.js",
     "name": "background.ts",
     "src": "src/background.ts",
     "isEntry": true,
     "imports": [
-      "_browser-polyfill-DQnhcI3D.js"
+      "_browser-polyfill-pUwxThdB.js"
     ]
   },
   "src/content/content-script.ts": {
-    "file": "assets/content-script.ts-BZ5G5DbE.js",
+    "file": "assets/content-script.ts-Czip7Gs4.js",
     "name": "content-script.ts",
     "src": "src/content/content-script.ts",
     "isEntry": true,
     "imports": [
-      "_styles-B8iRGY36.js",
-      "_browser-polyfill-DQnhcI3D.js"
+      "_styles-Dd7f6e-v.js",
+      "_browser-polyfill-pUwxThdB.js"
     ]
   }
 }
