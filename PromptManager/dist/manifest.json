@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "My Ext",
+  "version": "0.1.0",
+  "description": "Vite + React + TS extension starter with popout Shadow DOM and dynamic theming",
+  "action": {
+    "default_popup": "/public/popup.html",
+    "default_icon": {
+      "128": "icons/apple.jpeg"
+    }
+  },
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "service-worker-loader.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "assets/content-script.ts-loader-B05ts-zw.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "run_at": "document_idle",
+      "css": [
+        "assets/styles-CkKOy7vD.css"
+      ]
+    }
+  ],
+  "icons": {
+    "128": "icons/apple.jpeg"
+  },
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "resources": [
+        "assets/styles-B8iRGY36.js",
+        "assets/browser-polyfill-DQnhcI3D.js",
+        "assets/content-script.ts-BZ5G5DbE.js"
+      ],
+      "use_dynamic_url": false
+    }
+  ]
+}
