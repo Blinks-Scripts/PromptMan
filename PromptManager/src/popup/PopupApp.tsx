@@ -18,10 +18,29 @@ import { PopoutButton } from '../components/PopoutButton';
 import { TitleHeader } from '../components/TitleHeader';
 import { ColorPickers } from '../components/ColorPickers';
 
+export const promptCategories =[
+  "basicPrompts",
+  "personalityPrompts",
+  "intentPrompts",
+  "tonePrompts",
+  "etiquettePrompts",
+  "delimiters",
+  "audiencePrompts",
+  "formattingPrompts",
+  "procedurePrompts",
+  "inputSample",
+  "outputSample",
+  "builderPrompts"
+] as const;
+export type PromptCategory = typeof promptCategories[number];
+
 export type Prompt = {
   prompt: string,
   title: string,
-  id: string
+  id: string,
+  type: PromptCategory,
+  editing: boolean,
+  isEdited: boolean
 }
 
 const promptBuilderRowMethods =[
@@ -35,7 +54,8 @@ export default function PromptBuilderList({ prompts, setPrompts, onReorder, hand
   prompts: Prompt[],
   setPrompts: React.Dispatch<React.SetStateAction<Prompt[]>>,
   onReorder?: (items: Prompt[]) => void, // optional callback
-  handlePromptBuilderPromptClick: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
+  handlePromptBuilderPromptClick: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void
+}) {
 
   const sensors = useSensors(useSensor(PointerSensor));
 
@@ -51,6 +71,20 @@ export default function PromptBuilderList({ prompts, setPrompts, onReorder, hand
     onReorder?.(newOrder); // optional callback to persist order
   };
 
+  const handleSetPrompt = (prompt: Prompt) => {
+    const newPrompts = Array.from(prompts);
+    const index = newPrompts.findIndex((p) => p.id === prompt.id);
+    let newId = newPrompts[index].id;
+    if (newPrompts[index].prompt != prompt.prompt) {
+      newId = Date.now().toString();
+    }
+    newPrompts[index].isEdited = true;
+    newPrompts[index].editing = false;
+    newPrompts[index].prompt = prompt.prompt;
+    newPrompts[index].id = newId;
+    setPrompts(newPrompts);
+  }
+
   return (
     <DndContext
       sensors={sensors}
@@ -58,10 +92,11 @@ export default function PromptBuilderList({ prompts, setPrompts, onReorder, hand
       onDragEnd={handleDragEnd}
     >
       <SortableContext items={prompts} strategy={verticalListSortingStrategy}>
-        {prompts.map((prompt) => (
+        {Array.from(prompts).map((prompt) => (
           <SortableItem
             key={prompt.id}
             prompt={prompt}
+            setPrompt={handleSetPrompt}
             handlePromptBuilderPromptClick={handlePromptBuilderPromptClick}
           />
         ))}
@@ -86,7 +121,10 @@ function onDoubleClick(fn: (e: React.MouseEvent<HTMLDivElement>) => any, delay =
 }
 
 
-function SortableItem({ prompt, handlePromptBuilderPromptClick }: {prompt: Prompt, handlePromptBuilderPromptClick: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
+function SortableItem({ prompt, setPrompt, handlePromptBuilderPromptClick }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handlePromptBuilderPromptClick: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
+
+  const [tempPrompt, setTempPrompt] = React.useState(prompt);
+
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
   useSortable({ id: prompt.id });
 
@@ -100,11 +138,15 @@ function SortableItem({ prompt, handlePromptBuilderPromptClick }: {prompt: Promp
 
   if (!prompt.prompt) return null;
 
+  const handleSaveTempPrompt = () => {
+    setPrompt(tempPrompt);
+  }
+
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className="row"
+      className="pb-row"
     >
       {/* Handle only — starts the drag */}
       <div
@@ -117,20 +159,57 @@ function SortableItem({ prompt, handlePromptBuilderPromptClick }: {prompt: Promp
 
       {/* Clickable label */}
       <div
-        className="row"
+        className="pb-row-content-container"
       >
+        {!prompt.editing &&
+          <div
+            className="pb-content"
+            onClick={onDoubleClick(handlePromptBuilderPromptClick("edit", prompt))}
+          >
+            {prompt.prompt}
+          </div>
+        }
+        {prompt.editing &&
+          <textarea
+            className="pb-text-input"
+            value={tempPrompt.prompt}
+            onChange={(e) => {
+              const newTempPrompt = Object.create(prompt);
+              newTempPrompt.prompt = e.target.value;
+              newTempPrompt.isEdited = true;
+              setTempPrompt(newTempPrompt);
+            }}
+          />
+        }
+
         <div
-          className="pb-content"
-          onClick={onDoubleClick(handlePromptBuilderPromptClick("edit", prompt))}
+          className="pb-row-buttons-container"
         >
-          {prompt.prompt}
-        </div>
-        <div
-          className="pb-inline-icon"
-          onClick={handlePromptBuilderPromptClick("delete", prompt)}
-        >
-          {/* trash emoji */}
-          🗑
+          {
+            prompt.editing &&
+            <button
+              className="pb-row-button"
+              onClick={handleSaveTempPrompt}
+            >
+              Save
+            </button>
+          }
+          <div
+            className="pb-row-button"
+            onClick={handlePromptBuilderPromptClick("delete", prompt)}
+          >
+            {/* trash emoji */}
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="false" role="img">
+              <title>Delete</title>
+              <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18" />
+                <path d="M8 6V4.5a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 16 4.5V6" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+              </g>
+            </svg>
+          </div>
         </div>
       </div>
     </div>
@@ -139,8 +218,19 @@ function SortableItem({ prompt, handlePromptBuilderPromptClick }: {prompt: Promp
 
 export function PopupApp() {
 
-  const [prompts, setPrompts] = React.useState({
-    basicPrompts: [] as Prompt[]
+  const [prompts, setPrompts] = React.useState<{[K in PromptCategory]: Prompt[]}>({
+    basicPrompts: [] as Prompt[],
+    personalityPrompts: [] as Prompt[],
+    intentPrompts: [] as Prompt[],
+    tonePrompts: [] as Prompt[],
+    etiquettePrompts: [] as Prompt[],
+    delimiters: [] as Prompt[],
+    audiencePrompts: [] as Prompt[],
+    formattingPrompts: [] as Prompt[],
+    procedurePrompts: [] as Prompt[],
+    inputSample: [] as Prompt[],
+    outputSample: [] as Prompt[],
+    builderPrompts: [] as Prompt[]
   });
 
   const inputLabels = ["mainPrompt"] as const;
@@ -151,8 +241,15 @@ export function PopupApp() {
   const [promptBuilder, setPromptBuilder] = React.useState<Prompt[]>([{
     prompt: "",
     title: "",
-    id: ""
+    id: "",
+    type: "basicPrompts",
+    editing: false,
+    isEdited: false
   }]);
+
+  const [categorySelection, setCategorySelection] = React.useState<PromptCategory>("basicPrompts");
+  const categorySelectionMemo = React.useMemo(() => categorySelection, [categorySelection]);
+
 
   useEffect(() => {
     const storedPrompts = localStorage.getItem("prompts");
@@ -165,9 +262,9 @@ export function PopupApp() {
     localStorage.setItem("prompts", JSON.stringify(prompts));
   }, [prompts]);
 
-  const reorderPromptBuilder = (prompt: Prompt) => {
-
-  }
+  const handleSetCategorySelection = (category: PromptCategory) => {
+    setCategorySelection(category);
+  };
 
   const handleSetPrompts = (patch: Partial<typeof prompts>) => {
     setPrompts((prev) => ({ ...prev, ...patch }));
@@ -176,6 +273,12 @@ export function PopupApp() {
   const handleAddBasicPrompts = (patch: typeof prompts.basicPrompts[number]) => {
     handleSetPrompts({  basicPrompts: [...prompts.basicPrompts, patch] });
   };
+
+  const handleAddAnyPrompt = (prompt: Prompt) => {
+    const previousArray = prompts[prompt.type] as Prompt[];
+    const patch = {[prompt.type]: previousArray ? [...previousArray, prompt] : [ prompt]};
+    handleSetPrompts(patch);
+  }
 
 
   const handleSetInput = (key: keyof typeof inputs) => {
@@ -197,11 +300,11 @@ export function PopupApp() {
     clearInputs([key]);
   }
 
-  const handleCapturePrompt = (key: keyof typeof inputs) =>
+  const handleCapturePrompt = (inputKey: keyof typeof inputs, promptStoreKey: PromptCategory) =>
     (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     // alert to get a prompt from user
-    if (inputs[key] === null || inputs[key] === "") {
+    if (inputs[inputKey] === null || inputs[inputKey] === "") {
       alert("Please enter a prompt");
       return;
     }
@@ -219,11 +322,14 @@ export function PopupApp() {
     // add prompt to prompts.basicPrompts
     const newPrompt = {
       title,
-      prompt: inputs[key],
-      id: Date.now().toString()
+      prompt: inputs[inputKey],
+      id: Date.now().toString(),
+      type: promptStoreKey,
+      editing: false,
+      isEdited: false
     };
-    handleAddBasicPrompts(newPrompt);
-    clearInput(key);
+    handleAddAnyPrompt(newPrompt);
+    clearInput(inputKey);
   };
 
   const handleAddPromptToBuilder = (prompt: Prompt) =>
@@ -233,7 +339,8 @@ export function PopupApp() {
         alert("Prompt already in builder");
         return;
       }
-      setPromptBuilder((prev) => [...prev, prompt]);
+      const newPrompt = Object.create(prompt);
+      setPromptBuilder((prev) => [...prev, newPrompt]);
     };
 
   const handleRemovePromptFromBuilder = (prompt: Prompt) => {
@@ -241,9 +348,19 @@ export function PopupApp() {
     if (choice === null) return;
     if (choice === false) return;
     const newPromptBuilder = Array.from(promptBuilder.filter((p) => p.id !== prompt.id));
-    debugger;
     setPromptBuilder(newPromptBuilder);
   };
+
+  const handleSetPromptToEditMode = (prompt: Prompt) => {
+    // unset other prompts in edit mode
+    const newPromptBuilder = Array.from(promptBuilder);
+    newPromptBuilder.forEach((p) => p.editing = false);
+
+    // set prompt to edit mode
+    const index = newPromptBuilder.findIndex((p) => p.id === prompt.id);
+    newPromptBuilder[index].editing = true;
+    setPromptBuilder(newPromptBuilder);
+  }
 
   const handlePromptBuilderPromptClick = (method: PromptBuilderRowMethods, prompt: Prompt) =>
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -253,8 +370,8 @@ export function PopupApp() {
         handleRemovePromptFromBuilder(prompt);
         return;
       } else if (method === "edit") {
-        console.log("edit prompt");
-        window.alert("edit prompt");
+        // edit prompt
+        handleSetPromptToEditMode(prompt);
         return;
       }
     };
@@ -277,14 +394,28 @@ export function PopupApp() {
 
       <button
         className="button"
-        onClick={handleCapturePrompt("mainPrompt")}
+        onClick={handleCapturePrompt("mainPrompt", categorySelectionMemo)}
       >
         Save Prompt
       </button>
 
+      {promptCategories.map((category) => (
+        <button
+          key={category}
+          className="button"
+          onClick={() => handleSetCategorySelection(category)}
+          style={{
+            backgroundColor: category == categorySelection ? "var(--accent-color)" : "var(--color-secondary)"
+          }}
+        >
+          {category}
+        </button>
+      ))}
+
       <div className="column">
-        <div className="label">Basic Prompts</div>
-        {prompts.basicPrompts.map((prompt) => (
+        <div className="label">{categorySelection}</div>
+        {prompts[categorySelection]
+        && prompts[categorySelection].map((prompt) => (
           <div
             key={prompt.id}
             className="row"
@@ -299,19 +430,6 @@ export function PopupApp() {
       <div className="prompt-builder-container">
         <div className="column">
           <div className="label">Prompt Builder</div>
-          {
-            // promptBuilder.map((prompt) => (
-            //   <div key={prompt.id} className="row">
-            //     {/* <div className="label">{prompt.title}</div> */}
-            //     <div
-            //       className="label"
-            //       onClick={handlePromptBuilderPromptClick(prompt)}
-            //     >
-            //       {prompt.prompt}
-            //     </div>
-            //   </div>
-            // ))
-          }
           <PromptBuilderList
             prompts={promptBuilder}
             setPrompts={setPromptBuilder}
@@ -330,7 +448,8 @@ export function PopupApp() {
       </div>
 
       <div
-        style={{ display: "none" }}
+        style={{ display: "block" }}
+        // style={{ display: "none" }}
         className="row"
       >
         <ColorPickers />
