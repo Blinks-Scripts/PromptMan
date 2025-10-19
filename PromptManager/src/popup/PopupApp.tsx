@@ -93,7 +93,7 @@ export default function PromptBuilderList({ prompts, setPrompts, onReorder, hand
     >
       <SortableContext items={prompts} strategy={verticalListSortingStrategy}>
         {Array.from(prompts).map((prompt) => (
-          <SortableItem
+          <PromptBuilderSortableItem
             key={prompt.id}
             prompt={prompt}
             setPrompt={handleSetPrompt}
@@ -121,7 +121,7 @@ function onDoubleClick(fn: (e: React.MouseEvent<HTMLDivElement>) => any, delay =
 }
 
 
-function SortableItem({ prompt, setPrompt, handlePromptBuilderPromptClick }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handlePromptBuilderPromptClick: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
+function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuilderPromptClick }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handlePromptBuilderPromptClick: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
 
   const [tempPrompt, setTempPrompt] = React.useState(prompt);
 
@@ -216,9 +216,104 @@ function SortableItem({ prompt, setPrompt, handlePromptBuilderPromptClick }: {pr
   );
 }
 
+function StoredPromptItem({ prompt, setPrompt, handleStoredPromptClick }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handleStoredPromptClick: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
+
+  const [tempPrompt, setTempPrompt] = React.useState(prompt);
+
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+  useSortable({ id: prompt.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    cursor: isDragging ? "grabbing" : "default",
+    userSelect: "none" as "none",
+  };
+
+  if (!prompt.prompt) return null;
+
+  const handleSaveTempPrompt = () => {
+    setPrompt(tempPrompt);
+  }
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="pb-row"
+    >
+      {/* Handle only — starts the drag */}
+      <div
+        {...attributes}
+        {...listeners}
+        className="handle cursor-grab text-gray-400 hover:text-gray-600"
+      >
+        ⋮⋮⋮⋮
+      </div>
+
+      {/* Clickable label */}
+      <div
+        className="pb-row-content-container"
+      >
+        {!prompt.editing &&
+          <div
+            className="pb-content"
+            onClick={onDoubleClick(handleStoredPromptClick("edit", prompt))}
+          >
+            {prompt.prompt}
+          </div>
+        }
+        {prompt.editing &&
+          <textarea
+            className="pb-text-input"
+            value={tempPrompt.prompt}
+            onChange={(e) => {
+              const newTempPrompt = Object.create(prompt);
+              newTempPrompt.prompt = e.target.value;
+              newTempPrompt.isEdited = true;
+              setTempPrompt(newTempPrompt);
+            }}
+          />
+        }
+
+        <div
+          className="pb-row-buttons-container"
+        >
+          {
+            prompt.editing &&
+            <button
+              className="pb-row-button"
+              onClick={handleSaveTempPrompt}
+            >
+              Save
+            </button>
+          }
+          <div
+            className="pb-row-button"
+            onClick={handleStoredPromptClick("delete", prompt)}
+          >
+            {/* trash emoji */}
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="false" role="img">
+              <title>Delete</title>
+              <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18" />
+                <path d="M8 6V4.5a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 16 4.5V6" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function PopupApp() {
 
-  const [prompts, setPrompts] = React.useState<{[K in PromptCategory]: Prompt[]}>({
+  const [savedPrompts, setSavedPrompts] = React.useState<{[K in PromptCategory]: Prompt[]}>({
     basicPrompts: [] as Prompt[],
     personalityPrompts: [] as Prompt[],
     intentPrompts: [] as Prompt[],
@@ -254,30 +349,34 @@ export function PopupApp() {
   useEffect(() => {
     const storedPrompts = localStorage.getItem("prompts");
     if (storedPrompts) {
-      setPrompts(JSON.parse(storedPrompts));
+      setSavedPrompts(JSON.parse(storedPrompts));
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("prompts", JSON.stringify(prompts));
-  }, [prompts]);
+    localStorage.setItem("prompts", JSON.stringify(savedPrompts));
+  }, [savedPrompts]);
 
   const handleSetCategorySelection = (category: PromptCategory) => {
     setCategorySelection(category);
   };
 
-  const handleSetPrompts = (patch: Partial<typeof prompts>) => {
-    setPrompts((prev) => ({ ...prev, ...patch }));
+  const handlePatchSavedPrompts = (patch: Partial<typeof savedPrompts>) => {
+    setSavedPrompts((prev) => ({ ...prev, ...patch }));
   };
 
-  const handleAddBasicPrompts = (patch: typeof prompts.basicPrompts[number]) => {
-    handleSetPrompts({  basicPrompts: [...prompts.basicPrompts, patch] });
+  const handleSetSavedPrompts = (prompts: typeof savedPrompts) => {
+    setSavedPrompts(prompts);
+  }
+
+  const handleAddBasicPrompts = (patch: typeof savedPrompts.basicPrompts[number]) => {
+    handlePatchSavedPrompts({  basicPrompts: [...savedPrompts.basicPrompts, patch] });
   };
 
-  const handleAddAnyPrompt = (prompt: Prompt) => {
-    const previousArray = prompts[prompt.type] as Prompt[];
+  const handleSavePrompt = (prompt: Prompt) => {
+    const previousArray = savedPrompts[prompt.type] as Prompt[];
     const patch = {[prompt.type]: previousArray ? [...previousArray, prompt] : [ prompt]};
-    handleSetPrompts(patch);
+    handlePatchSavedPrompts(patch);
   }
 
 
@@ -314,7 +413,7 @@ export function PopupApp() {
       alert("Prompt not saved - Enter a title");
       return;
     }
-    if (prompts.basicPrompts.find((prompt) => prompt.title === title)) {
+    if (savedPrompts.basicPrompts.find((prompt) => prompt.title === title)) {
       alert("Prompt not saved - Title already exists");
       return;
     }
@@ -328,12 +427,12 @@ export function PopupApp() {
       editing: false,
       isEdited: false
     };
-    handleAddAnyPrompt(newPrompt);
+    handleSavePrompt(newPrompt);
     clearInput(inputKey);
   };
 
   const handleAddPromptToBuilder = (prompt: Prompt) =>
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
       e.preventDefault();
       if (promptBuilder.find((p) => p.id === prompt.id)) {
         alert("Prompt already in builder");
@@ -362,6 +461,17 @@ export function PopupApp() {
     setPromptBuilder(newPromptBuilder);
   }
 
+  const handleDeleteSavedPrompt = (prompt: Prompt) => {
+    return (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
+      e.preventDefault();
+      const choice = window.confirm("Would you like to delete this prompt?");
+      if (choice === null) return;
+      if (choice === false) return;
+      const patch = {[prompt.type]: savedPrompts[prompt.type].filter((p) => p.id !== prompt.id)};
+      handlePatchSavedPrompts(patch);
+    }
+  }
+
   const handlePromptBuilderPromptClick = (method: PromptBuilderRowMethods, prompt: Prompt) =>
     (e: React.MouseEvent<HTMLDivElement>) => {
       e.preventDefault();
@@ -376,83 +486,135 @@ export function PopupApp() {
       }
     };
 
+  const handleToggleOpenPrompt = () =>
+    (e: React.MouseEvent<HTMLDivElement>) =>
+    (e.target as HTMLDivElement).classList.contains("open")
+      ? (e.target as HTMLDivElement).classList.remove("open")
+      : (e.target as HTMLDivElement).classList.add("open");
+
   return (
     <div className="container">
-
-      <TitleHeader/>
-
-      <label htmlFor="prompt-input-main">
-        Prompt
-        <textarea
-          id="prompt-input-main"
-          className="text-input"
-          placeholder="Enter prompt..."
-          value={inputs.mainPrompt}
-          onChange={handleSetInput("mainPrompt")}
-        />
-      </label>
-
-      <button
-        className="button"
-        onClick={handleCapturePrompt("mainPrompt", categorySelectionMemo)}
-      >
-        Save Prompt
-      </button>
-
-      {promptCategories.map((category) => (
-        <button
-          key={category}
-          className="button"
-          onClick={() => handleSetCategorySelection(category)}
-          style={{
-            backgroundColor: category == categorySelection ? "var(--accent-color)" : "var(--color-secondary)"
-          }}
-        >
-          {category}
-        </button>
-      ))}
-
       <div className="column">
-        <div className="label">{categorySelection}</div>
-        {prompts[categorySelection]
-        && prompts[categorySelection].map((prompt) => (
-          <div
-            key={prompt.id}
-            className="row"
-            onClick={handleAddPromptToBuilder(prompt)}
-          >
-            <div className="label">{prompt.title}</div>
-            <div className="label">{prompt.prompt}</div>
-          </div>
-        ))}
-      </div>
+        <TitleHeader/>
 
-      <div className="prompt-builder-container">
-        <div className="column">
-          <div className="label">Prompt Builder</div>
-          <PromptBuilderList
-            prompts={promptBuilder}
-            setPrompts={setPromptBuilder}
-            handlePromptBuilderPromptClick={handlePromptBuilderPromptClick}
-          />
+        <div className="flex-wrap-container">
+          {promptCategories.map((category) => (
+            <button
+              key={category}
+              className={category == categorySelection ? "button selected" : "button"}
+              onClick={() => handleSetCategorySelection(category)}
+            >
+              <div>
+                {category}
+              </div>
+            </button>
+          ))}
         </div>
-      </div>
+
+        <label htmlFor="prompt-input-main">
+          Prompt
+        </label>
+        <div className="row">
+          <textarea
+            id="prompt-input-main"
+            className="mp-text-input"
+            placeholder="Enter prompt..."
+            value={inputs.mainPrompt}
+            onChange={handleSetInput("mainPrompt")}
+          />
+
+          <button
+            className="button"
+            onClick={handleCapturePrompt("mainPrompt", categorySelectionMemo)}
+          >
+            Save Prompt
+          </button>
+        </div>
+
+        <div className="column">
+          <div className="label">{categorySelection}</div>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              height: "6rem",
+              maxHeight: "10rem",
+            }}
+          >
+            <div
+              style={{
+                height: "100%",
+                overflowY: "auto",
+              }}
+            >
+              {savedPrompts[categorySelection]
+              && savedPrompts[categorySelection].map((prompt) => (
+                <div
+                  key={prompt.id}
+                  className="pl-row"
+                >
+                  <div
+                    style={{
+                      width: "100%",
+                    }}
+                  >
+                    <div style={{ fontWeight: "bold", fontSize: "1.2rem" }} className="label">{prompt.title}</div>
+                    <div
+                      style={{ whiteSpace: "pre-wrap" }}
+                      className="pl-row-content"
+                      onClick={handleToggleOpenPrompt()}
+                    >
+                      {prompt.prompt}
+                    </div>
+                  </div>
+                  <div className="pl-row-buttons-container">
+                    <button
+                      className="button"
+                      onClick={handleAddPromptToBuilder(prompt)}
+                    >
+                      Add to Builder
+                    </button>
+                    <button
+                      className="button"
+                      onClick={handleDeleteSavedPrompt(prompt)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))
+              }
+            </div>
+          </div>
+        </div>
+
+        <div className="prompt-builder-container">
+          <div className="column">
+            <div className="label">Prompt Builder</div>
+            <PromptBuilderList
+              prompts={promptBuilder}
+              setPrompts={setPromptBuilder}
+              handlePromptBuilderPromptClick={handlePromptBuilderPromptClick}
+            />
+          </div>
+        </div>
 
 
-      <div
-        style={{ display: "none" }}
-        className="row"
-      >
-        <SignInButton />
-        <PopoutButton />
-      </div>
+        <div
+          style={{ display: "none" }}
+          className="row"
+        >
+          <SignInButton />
+          <PopoutButton />
+        </div>
 
-      <div
-        style={{ display: "block" }}
-        // style={{ display: "none" }}
-        className="row"
-      >
-        <ColorPickers />
+        <div
+          style={{ display: "block" }}
+          // style={{ display: "none" }}
+          className="row"
+        >
+          <ColorPickers />
+        </div>
       </div>
     </div>
   );

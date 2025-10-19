@@ -10,30 +10,30 @@
     "name": "browser-polyfill"
   },
   "_styles-!~{004}~.js": {
-    "file": "assets/styles-7fZnMWtd.css",
+    "file": "assets/styles-BVzBjlWr.css",
     "src": "_styles-!~{004}~.js"
   },
-  "_styles-D_Ss4_iC.js": {
-    "file": "assets/styles-D_Ss4_iC.js",
+  "_styles-jSzmSuWK.js": {
+    "file": "assets/styles-jSzmSuWK.js",
     "name": "styles",
     "imports": [
       "_browser-polyfill-pUwxThdB.js"
     ],
     "css": [
-      "assets/styles-7fZnMWtd.css"
+      "assets/styles-BVzBjlWr.css"
     ]
   },
   "content-script.ts-loader.js": {
-    "file": "assets/content-script.ts-loader-BuHiLVVb.js",
+    "file": "assets/content-script.ts-loader-BxUxDJki.js",
     "src": "content-script.ts-loader.js"
   },
   "public/popup.html": {
-    "file": "assets/popup.html-DMG_BQVQ.js",
+    "file": "assets/popup.html-BZC5AF0N.js",
     "name": "popup.html",
     "src": "public/popup.html",
     "isEntry": true,
     "imports": [
-      "_styles-D_Ss4_iC.js",
+      "_styles-jSzmSuWK.js",
       "_browser-polyfill-pUwxThdB.js"
     ]
   },
@@ -47,12 +47,12 @@
     ]
   },
   "src/content/content-script.ts": {
-    "file": "assets/content-script.ts-D_YzNngg.js",
+    "file": "assets/content-script.ts-BpV4O1zK.js",
     "name": "content-script.ts",
     "src": "src/content/content-script.ts",
     "isEntry": true,
     "imports": [
-      "_styles-D_Ss4_iC.js",
+      "_styles-jSzmSuWK.js",
       "_browser-polyfill-pUwxThdB.js"
     ]
   }
