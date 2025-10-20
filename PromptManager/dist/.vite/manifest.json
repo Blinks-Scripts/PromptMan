@@ -28,7 +28,7 @@
     "src": "content-script.ts-loader.js"
   },
   "public/popup.html": {
-    "file": "assets/popup.html-Drt9Gmtb.js",
+    "file": "assets/popup.html-B-nQdHX8.js",
     "name": "popup.html",
     "src": "public/popup.html",
     "isEntry": true,

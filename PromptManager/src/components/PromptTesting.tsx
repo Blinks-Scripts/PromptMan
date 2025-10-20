@@ -4,8 +4,55 @@ import { useState } from 'react';
 import { Prompt, PromptCategory, promptCategories, PromptBuilderRowMethods } from '../popup/PopupApp';
 import PromptBuilderList from './PromptBuilderList';
 
+const AIProviders = [
+  "openai",
+  "anthropic",
+  "google"
+] as const;
+export type AIProvider = typeof AIProviders[number];
+
+export const AISelection = ({aiSelection, setAiSelection}: {aiSelection: {provider: AIProvider, model: string}, setAiSelection: (aiSelection: {provider: AIProvider, model: string}) => void}) => {
+
+  const AIProviderModels = {
+    openai: [
+      "gpt-3.5-turbo",
+      "gpt-3.5-turbo-16k",
+      "gpt-4",
+      "gpt-4-32k"
+    ] as const,
+    anthropic: [
+      "claude-v1",
+      "claude-v1-100k"
+    ] as const,
+    google: [
+      "gemini-1",
+      "gemini-2.5"
+    ] as const
+  }[aiSelection.provider];
+
+  return (
+    <div>
+      <div>Selection</div>
+      <div>{aiSelection.provider}</div>
+      <div>{aiSelection.model}</div>
+      <label htmlFor="provider">Provider</label>
+      <select id="provider" value={aiSelection.provider} onChange={(e) => setAiSelection({provider: e.target.value as AIProvider, model: aiSelection.model})}>
+        {AIProviders.map((provider) => (
+          <option key={provider} value={provider}>{provider}</option>
+        ))}
+      </select>
+      <label htmlFor="model">Model</label>
+      <select id="model" value={aiSelection.model} onChange={(e) => setAiSelection({provider: aiSelection.provider, model: e.target.value})}>
+        {AIProviderModels.map((model) => (
+          <option key={model} value={model}>{model}</option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
 export function PromptTesting(
-  {savedPrompts, prompts, aPrompt, setAPrompt, bPrompt, setBPrompt, handlePromptBuilderPromptClick}: {
+  {savedPrompts, prompts, aPrompt, setAPrompt, bPrompt, setBPrompt, handlePromptBuilderPromptClick, handleCopyPromptBuilder}: {
     savedPrompts: {[K in PromptCategory]: Prompt[]},
     prompts: Prompt[],
     aPrompt: Prompt[],
@@ -13,43 +60,63 @@ export function PromptTesting(
     bPrompt: Prompt[],
     setBPrompt: React.Dispatch<React.SetStateAction<Prompt[]>>,
     handlePromptBuilderPromptClick: (list: Prompt[], setList: React.Dispatch<React.SetStateAction<Prompt[]>>, method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void
+    handleCopyPromptBuilder: (list: Prompt[]) => (e: React.MouseEvent<HTMLButtonElement>) => void
   }) {
+
   const [abTesting, setAbTesting] = React.useState(false);
-  const [aModel, setAModel] = React.useState<Prompt[]>([]);
-  const [bModel, setBModel] = React.useState<Prompt[]>([]);
+
+  const [aiSelectionA, setAiSelectionA] = React.useState({provider: "openai" as AIProvider, model: "gpt-3.5-turbo"});
+  const [aiSelectionB, setAiSelectionB] = React.useState({provider: "openai" as AIProvider, model: "gpt-3.5-turbo"});
+
   const [aOutput, setAOutput] = React.useState("");
   const [bOutput, setBOutput] = React.useState("");
+  const [aOutputPrompt, setAOutputPrompt] = React.useState<Prompt>({} as Prompt);
+  const [bOutputPrompt, setBOutputPrompt] = React.useState<Prompt>({} as Prompt);
 
   useEffect(() => {
-    if (aPrompt && aPrompt.length > 0) {
-      const newArray = Array.from(aPrompt);
-      setAModel(newArray);
+    if (bPrompt && !abTesting) {
+      setAbTesting(true);
     }
-  }, [aPrompt])
+  },[bPrompt]);
 
   useEffect(() => {
-    if (bPrompt && bPrompt.length > 0) {
-      if (!abTesting) {
-        setAbTesting(true);
-      }
-      const newArray = Array.from(bPrompt);
-      setBModel(newArray);
+    if (aOutput) {
+      setAOutputPrompt({
+        title: "Output",
+        prompt: aOutput,
+        id: Date.now().toString(),
+        type: "outputSample",
+        editing: false,
+        isEdited: false
+      })
     }
-  }, [bPrompt])
+  }, [aOutput]);
+
+  useEffect(() => {
+    if (bOutput) {
+      setBOutputPrompt({
+        title: "Output",
+        prompt: bOutput,
+        id: Date.now().toString(),
+        type: "outputSample",
+        editing: false,
+        isEdited: false
+      })
+    }
+  }, [bOutput]);
 
   const handleAClick = (method: PromptBuilderRowMethods, prompt: Prompt) =>
     handlePromptBuilderPromptClick(aPrompt, setAPrompt, method, prompt);
 
 
-  const handleBClick = (method: PromptBuilderRowMethods, prompt: Prompt) =>  (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
-    handlePromptBuilderPromptClick(bModel, setBModel, method, prompt);
-  }
+  const handleBClick = (method: PromptBuilderRowMethods, prompt: Prompt) =>
+    handlePromptBuilderPromptClick(bPrompt, setBPrompt, method, prompt);
 
   return (
     <div className="column">
       {/* input */}
       <div className="row">
-        <div className="column">
+        <div className="column" style={{flex: 1,width: "100%"}}>
           <PromptBuilderList
             prompts={aPrompt}
             setPrompts={setAPrompt}
@@ -58,7 +125,7 @@ export function PromptTesting(
           />
         </div>
         { abTesting &&
-          <div className="column">
+          <div className="column" style={{flex: 1,width: "100%"}}>
             <PromptBuilderList
               prompts={bPrompt}
               setPrompts={setBPrompt}
@@ -70,19 +137,21 @@ export function PromptTesting(
       </div>
       {/* model */}
       <div className="row">
-        <div className="column">
+        <div className="column" style={{flex: 1,width: "100%"}}>
+          <AISelection aiSelection={aiSelectionA} setAiSelection={setAiSelectionA}/>
         </div>
         { abTesting &&
-          <div className="column">
+          <div className="column" style={{flex: 1,width: "100%"}}>
+            <AISelection aiSelection={aiSelectionB} setAiSelection={setAiSelectionB}/>
           </div>
         }
       </div>
       {/* output */}
       <div className="row">
-        <div className="column">
+        <div className="column" style={{flex: 1,width: "100%"}}>
         </div>
         { abTesting &&
-          <div className="column">
+          <div className="column" style={{flex: 1,width: "100%"}}>
           </div>
         }
       </div>

@@ -177,21 +177,12 @@ export function PopupApp() {
   const [aPrompt, setAPrompt] = React.useState<Prompt[]>([]);
   const [bPrompt, setBPrompt] = React.useState<Prompt[]>([]);
 
-  const handleSetAPrompt = (prompt: Prompt | Prompt[]) => {
-    let arr = [] as Prompt[];
-    if (!Array.isArray(prompt)) {
-      arr = Array.from([prompt]);
-    } else {
-      arr = Array.from(prompt);
-    }
-    setAPrompt(arr);
+  const handleSetAPrompt = (list: Prompt[]) => {
+    setAPrompt(list);
   }
-  const handleSetBPrompt = (prompt: Prompt | Prompt[]) => {
-    if (!Array.isArray(prompt)) {
-      setBPrompt([prompt]);
-    } else {
-      setBPrompt(prompt);
-    }
+
+  const handleSetBPrompt = (prompt: Prompt[]) => {
+    setBPrompt(prompt);
   }
 
   const [categorySelection, setCategorySelection] = React.useState<PromptCategory>("basicPrompts");
@@ -301,7 +292,7 @@ export function PopupApp() {
         alert("Prompt already in builder");
         return;
       }
-      const newPrompt = Object.create(prompt);
+      const newPrompt = structuredClone(prompt);
       setMainPromptBuilderList((prev) => [...prev, newPrompt]);
     };
 
@@ -423,9 +414,14 @@ export function PopupApp() {
   const copyToTesting = (list: Prompt[], side: "a" | "b") =>
     (e: React.MouseEvent<HTMLButtonElement>) => {
       // make a shallow copy of list
+      console.log("copyToTesting");
+      console.log(list);
       const newList = list.map(item => ({ ...item }));
-      let fn = side === "a" ? handleSetAPrompt : handleSetBPrompt;
-      fn(newList);
+      if (side === "a") {
+        handleSetAPrompt(newList);
+      } else {
+        handleSetBPrompt(newList);
+      }
     }
 
   return (
@@ -522,8 +518,9 @@ export function PopupApp() {
               aPrompt={aPrompt}
               setAPrompt={setAPrompt}
               bPrompt={bPrompt}
-              setBPrompt={handleSetBPrompt}
+              setBPrompt={setBPrompt}
               handlePromptBuilderPromptClick={handlePromptBuilderListPromptClick}
+              handleCopyPromptBuilder={handleCopyPromptBuilder}
             />
           </div>
         </div>
