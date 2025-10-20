@@ -130,6 +130,11 @@ body, main {
   margin: 0.25rem 0 0.25rem 0;
 }
 
+.pl-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .pl-row-content {
   font-size: 13px;
   line-height: 1.4;
@@ -250,6 +255,7 @@ body, main {
   padding:8px;
   background: var(--color-primary-gradient);
   color: var(--color-primary-foreground);
+  border-radius: 1rem;
   cursor: move;
   user-select: none;
 }

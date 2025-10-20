@@ -1,0 +1,61 @@
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import React from 'react';
+import { Prompt, PromptCategory, promptCategories, PromptBuilderRowMethods } from '../popup/PopupApp';
+import { PromptBuilderSortableItem } from './PromptBuilderSortableItem';
+
+export default function PromptBuilderList({ prompts, setPrompts, onReorder, handlePromptBuilderPromptClick, idStr }: {
+  prompts: Prompt[],
+  setPrompts: React.Dispatch<React.SetStateAction<Prompt[]>>,
+  onReorder?: (items: Prompt[]) => void, // optional callback
+  handlePromptBuilderPromptClick: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void,
+  idStr: string
+}) {
+
+  const sensors = useSensors(useSensor(PointerSensor));
+
+  const handleDragEnd = (event: any) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = prompts.findIndex((i) => i.id === active.id);
+    const newIndex = prompts.findIndex((i) => i.id === over.id);
+
+    const newOrder = arrayMove(prompts, oldIndex, newIndex);
+    setPrompts(newOrder);
+    onReorder?.(newOrder); // optional callback to persist order
+  };
+
+  const handleSetPrompt = (prompt: Prompt) => {
+    const newPrompts = Array.from(prompts);
+    const index = newPrompts.findIndex((p) => p.id === prompt.id);
+    let newId = newPrompts[index].id;
+    if (newPrompts[index].prompt != prompt.prompt) {
+      newId = Date.now().toString();
+    }
+    newPrompts[index].isEdited = true;
+    newPrompts[index].editing = false;
+    newPrompts[index].prompt = prompt.prompt;
+    newPrompts[index].id = newId;
+    setPrompts(newPrompts);
+  }
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={handleDragEnd}
+    >
+      <SortableContext items={prompts} strategy={verticalListSortingStrategy}>
+        {Array.from(prompts).map((prompt) => (
+          <PromptBuilderSortableItem
+            key={prompt.id}
+            prompt={prompt}
+            setPrompt={handleSetPrompt}
+            handlePromptBuilderPromptClick={handlePromptBuilderPromptClick}
+          />
+        ))}
+      </SortableContext>
+    </DndContext>
+  );
+}

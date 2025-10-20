@@ -1,5 +1,5 @@
 export function TitleHeader() {
-  const title = "My Extension";
+  const title = "PromptMan";
   return (
     <div className={"header"}>
       <h3 style={{ margin: 0 }}>{title}</h3>
