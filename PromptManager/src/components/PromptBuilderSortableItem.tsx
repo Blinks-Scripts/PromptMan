@@ -1,12 +1,11 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import React from 'react';
-import { Prompt, PromptCategory, promptCategories, PromptBuilderRowMethods } from '../popup/PopupApp';
-import { useEffect } from 'react';
-import { useState } from 'react';
-import { onDoubleClick } from '../utilities/onDoubleClick';
+import { Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
+import { ConditionalDisplayEditor } from './ConditionalDisplayEditor';
+import type { PromptBuilderRowMethods } from '../models/PromptRowMethods';
 
-export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuilderPromptClick }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handlePromptBuilderPromptClick: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
+export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuilderAction }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handlePromptBuilderAction: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
 
   const [tempPrompt, setTempPrompt] = React.useState(prompt);
 
@@ -46,27 +45,12 @@ export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuild
       <div
         className="pb-row-content-container"
       >
-        {!prompt.editing &&
-          <div
-            className="pb-content"
-            onClick={onDoubleClick(handlePromptBuilderPromptClick("edit", prompt))}
-          >
-            {prompt.prompt}
-          </div>
-        }
-        {prompt.editing &&
-          <textarea
-            className="pb-text-input"
-            value={tempPrompt.prompt}
-            onChange={(e) => {
-              const newTempPrompt = Object.create(prompt);
-              newTempPrompt.prompt = e.target.value;
-              newTempPrompt.isEdited = true;
-              setTempPrompt(newTempPrompt);
-            }}
-          />
-        }
-
+        <ConditionalDisplayEditor
+          prompt={prompt}
+          tempPrompt={tempPrompt}
+          setTempPrompt={setTempPrompt}
+          handleAction={handlePromptBuilderAction}
+        />
         <div
           className="pb-row-buttons-container"
         >
@@ -81,7 +65,7 @@ export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuild
           }
           <div
             className="pb-row-button"
-            onClick={handlePromptBuilderPromptClick("delete", prompt)}
+            onClick={handlePromptBuilderAction("delete", prompt)}
           >
             {/* trash emoji */}
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="false" role="img">

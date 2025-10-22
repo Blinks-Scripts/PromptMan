@@ -11,7 +11,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       // Keep default, crxjs handles multiple outputs for extension
-    }
+    },
+    minify: false
   },
   server: {
     port: 5173

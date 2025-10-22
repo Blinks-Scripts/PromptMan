@@ -22,6 +22,7 @@ import { PromptTesting } from "../components/PromptTesting";
 import { PromptBuilderSortableItem } from "../components/PromptBuilderSortableItem";
 import { onDoubleClick } from '../utilities/onDoubleClick';
 import PromptBuilderList from "../components/PromptBuilderList";
+import type { PromptBuilderRowMethods, SavedPromptRowMethods } from "../models/PromptRowMethods";
 
 export const promptCategories =[
   "basicPrompts",
@@ -41,19 +42,14 @@ export type PromptCategory = typeof promptCategories[number];
 
 export type Prompt = {
   prompt: string,
+  systemPrompt?: string | null,
+  initalPrompt?: string | null,
   title: string,
   id: string,
   type: PromptCategory,
   editing: boolean,
   isEdited: boolean,
 }
-
-const promptBuilderRowMethods =[
-  "edit",
-  "delete",
-] as const;
-export type PromptBuilderRowMethods = typeof promptBuilderRowMethods[number];
-
 
 function StoredPromptItem({ prompt, setPrompt, handleStoredPromptClick }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handleStoredPromptClick: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
 
@@ -185,6 +181,7 @@ export function PopupApp() {
     setBPrompt(prompt);
   }
 
+  const [categorySelectionEnabled, setCategorySelectionEnabled] = React.useState(true);
   const [categorySelection, setCategorySelection] = React.useState<PromptCategory>("basicPrompts");
   const categorySelectionMemo = React.useMemo(() => categorySelection, [categorySelection]);
 
@@ -334,6 +331,33 @@ export function PopupApp() {
     setList(newList);
   }
 
+  const handleEditSavedPrompt = (prompt: Prompt) => {
+    console.log("handleEditSavedPrompt");
+    setCategorySelectionEnabled(false);
+    // unset other prompts in edit mode
+    const newList = Array.from(savedPrompts[categorySelection]);
+    newList.forEach((p) => p.editing = false);
+    console.log("prompt: ", prompt);
+    console.log("newList: ", newList);
+    // set prompt to edit mode
+    const index = newList.findIndex((p) => p.id === prompt.id);
+    newList[index].editing = true;
+    console.log("prompt.editing should be true", newList[index].editing);
+    const patch = {[categorySelection]: newList};
+    handlePatchSavedPrompts(patch);
+  }
+
+  const handleUpdateSavedPrompt = (prompt: Prompt) => {
+    setCategorySelectionEnabled(true);
+    const newList = Array.from(savedPrompts[categorySelection]);
+    const index = newList.findIndex((p) => p.id === prompt.id);
+    prompt.editing = false;
+    prompt.isEdited = true;
+    newList[index] = prompt;
+    const patch = {[categorySelection]: newList};
+    handlePatchSavedPrompts(patch);
+  }
+
   const handleDeleteSavedPrompt = (prompt: Prompt) => {
     return (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
       e.preventDefault();
@@ -345,7 +369,7 @@ export function PopupApp() {
     }
   }
 
-  const handleMainPromptBuilderListPromptClick = (method: PromptBuilderRowMethods, prompt: Prompt) =>
+  const handleMainPromptBuilderAction = (method: PromptBuilderRowMethods, prompt: Prompt) =>
     (e: React.MouseEvent<HTMLDivElement>) => {
       e.preventDefault();
       if (method === null) return;
@@ -358,6 +382,26 @@ export function PopupApp() {
         return;
       }
     };
+
+  const handleSavedPromptAction = (method: SavedPromptRowMethods, prompt: Prompt) => {
+      console.log("handling saved prompt action");
+      console.log(method);
+      if (method === null) return;
+      if (method === "delete") {
+        handleDeleteSavedPrompt(prompt);
+        return;
+      } else if (method === "save") {
+        // save prompt
+        handleUpdateSavedPrompt(prompt);
+        return;
+      } else if (method === "edit") {
+        // edit prompt
+        debugger;
+        handleEditSavedPrompt(prompt);
+        return;
+      }
+    };
+
 
   const handlePromptBuilderListPromptClick = (list: Prompt[], setList: React.Dispatch<React.SetStateAction<Prompt[]>>, method: PromptBuilderRowMethods, prompt: Prompt) =>
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -376,12 +420,6 @@ export function PopupApp() {
         return;
       }
   }
-
-  const handleToggleOpenPrompt = () =>
-    (e: React.MouseEvent<HTMLDivElement>) =>
-    (e.target as HTMLDivElement).classList.contains("open")
-      ? (e.target as HTMLDivElement).classList.remove("open")
-      : (e.target as HTMLDivElement).classList.add("open");
 
   const handleCopyMainPromptBuilderList = () =>
     (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -470,9 +508,10 @@ export function PopupApp() {
           prompts={savedPrompts[categorySelectionMemo]}
           savedPrompts={savedPrompts}
           categorySelection={categorySelectionMemo}
-          handleToggleOpenPrompt={handleToggleOpenPrompt}
           handleAddPromptToBuilder={handleAddPromptToBuilder}
+          handleEditSavedPrompt={handleSavedPromptAction}
           handleDeleteSavedPrompt={handleDeleteSavedPrompt}
+          handlePromptAction={handleSavedPromptAction}
         />
 
         {/* prompt builder */}
@@ -482,7 +521,7 @@ export function PopupApp() {
             <PromptBuilderList
               prompts={mainPromptBuilderList}
               setPrompts={setMainPromptBuilderList}
-              handlePromptBuilderPromptClick={handleMainPromptBuilderListPromptClick}
+              handlePromptBuilderPromptClick={handleMainPromptBuilderAction}
               idStr={"pb-main"}
             />
             <div>

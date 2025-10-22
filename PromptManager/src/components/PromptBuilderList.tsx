@@ -1,8 +1,9 @@
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import React from 'react';
-import { Prompt, PromptCategory, promptCategories, PromptBuilderRowMethods } from '../popup/PopupApp';
+import { Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
 import { PromptBuilderSortableItem } from './PromptBuilderSortableItem';
+import type { PromptBuilderRowMethods } from '../models/PromptRowMethods';
 
 export default function PromptBuilderList({ prompts, setPrompts, onReorder, handlePromptBuilderPromptClick, idStr }: {
   prompts: Prompt[],
@@ -52,7 +53,7 @@ export default function PromptBuilderList({ prompts, setPrompts, onReorder, hand
             key={prompt.id}
             prompt={prompt}
             setPrompt={handleSetPrompt}
-            handlePromptBuilderPromptClick={handlePromptBuilderPromptClick}
+            handlePromptBuilderAction={handlePromptBuilderPromptClick}
           />
         ))}
       </SortableContext>

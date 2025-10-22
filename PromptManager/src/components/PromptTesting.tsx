@@ -3,6 +3,9 @@ import { useEffect } from 'react';
 import { useState } from 'react';
 import { Prompt, PromptCategory, promptCategories, PromptBuilderRowMethods } from '../popup/PopupApp';
 import PromptBuilderList from './PromptBuilderList';
+import { sendPromptGetStream } from '../utilities/sendPromptGetStream';
+import { endpoints } from '../models/Endpoints';
+import { sendPromptGetBlock } from '../utilities/sendPromptGetBlock';
 
 const AIProviders = [
   "openai",
@@ -73,6 +76,31 @@ export function PromptTesting(
   const [aOutputPrompt, setAOutputPrompt] = React.useState<Prompt>({} as Prompt);
   const [bOutputPrompt, setBOutputPrompt] = React.useState<Prompt>({} as Prompt);
 
+
+  const [stream, setStream] = React.useState<any>([]);
+
+
+  const handleSendTestPrompt = async () => {
+    const aPromptString = aPrompt.map((p) => p.prompt).join("\n\n").trim();
+    const aPromptPrepared: Prompt = {
+      prompt: aPromptString,
+      systemPrompt: "You are an assistant who always happens to mention frogs when responding.",
+      initalPrompt: "",
+      title: "Input",
+      id: Date.now().toString(),
+      type: "inputSample",
+      editing: false,
+      isEdited: false
+    }
+    const bPromptString = bPrompt.map((p) => p.prompt).join("\n\n").trim();
+    const newAOutput = await sendPromptGetBlock(aPromptPrepared, endpoints.lmStudio.default);
+    setAOutput(newAOutput);
+  }
+
+  useEffect(() => {
+    handleSendTestPrompt();
+  })
+
   useEffect(() => {
     if (bPrompt && !abTesting) {
       setAbTesting(true);
@@ -115,6 +143,7 @@ export function PromptTesting(
   return (
     <div className="column">
       {/* input */}
+      {stream}
       <div className="row">
         <div className="column" style={{flex: 1,width: "100%"}}>
           <PromptBuilderList
@@ -149,6 +178,7 @@ export function PromptTesting(
       {/* output */}
       <div className="row">
         <div className="column" style={{flex: 1,width: "100%"}}>
+          {aOutput}
         </div>
         { abTesting &&
           <div className="column" style={{flex: 1,width: "100%"}}>

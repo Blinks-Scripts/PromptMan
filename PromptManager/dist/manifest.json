@@ -25,14 +25,14 @@
   "content_scripts": [
     {
       "js": [
-        "assets/content-script.ts-loader-DwkOk8tS.js"
+        "assets/content-script.ts-loader-_lgRMFRz.js"
       ],
       "matches": [
         "<all_urls>"
       ],
       "run_at": "document_idle",
       "css": [
-        "assets/styles-1uyFjHAC.css"
+        "assets/styles-DjTxtTvK.css"
       ]
     }
   ],
@@ -45,9 +45,9 @@
         "<all_urls>"
       ],
       "resources": [
-        "assets/styles-DBJypfxf.js",
-        "assets/browser-polyfill-pUwxThdB.js",
-        "assets/content-script.ts-BTlcmo9b.js"
+        "assets/styles-5E_BME7k.js",
+        "assets/browser-polyfill-C9RkmLtm.js",
+        "assets/content-script.ts-B0q4wj_E.js"
       ],
       "use_dynamic_url": false
     }

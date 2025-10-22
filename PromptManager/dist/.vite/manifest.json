@@ -1,59 +1,59 @@
 {
   "../../../../../@crx/manifest": {
-    "file": "assets/crx-manifest.js-D-4ssrY7.js",
+    "file": "assets/crx-manifest.js-BJNnYZt8.js",
     "name": "crx-manifest.js",
     "src": "../../../../../@crx/manifest",
     "isEntry": true
   },
-  "_browser-polyfill-pUwxThdB.js": {
-    "file": "assets/browser-polyfill-pUwxThdB.js",
+  "_browser-polyfill-C9RkmLtm.js": {
+    "file": "assets/browser-polyfill-C9RkmLtm.js",
     "name": "browser-polyfill"
   },
   "_styles-!~{004}~.js": {
-    "file": "assets/styles-1uyFjHAC.css",
+    "file": "assets/styles-DjTxtTvK.css",
     "src": "_styles-!~{004}~.js"
   },
-  "_styles-DBJypfxf.js": {
-    "file": "assets/styles-DBJypfxf.js",
+  "_styles-5E_BME7k.js": {
+    "file": "assets/styles-5E_BME7k.js",
     "name": "styles",
     "imports": [
-      "_browser-polyfill-pUwxThdB.js"
+      "_browser-polyfill-C9RkmLtm.js"
     ],
     "css": [
-      "assets/styles-1uyFjHAC.css"
+      "assets/styles-DjTxtTvK.css"
     ]
   },
   "content-script.ts-loader.js": {
-    "file": "assets/content-script.ts-loader-DwkOk8tS.js",
+    "file": "assets/content-script.ts-loader-_lgRMFRz.js",
     "src": "content-script.ts-loader.js"
   },
   "public/popup.html": {
-    "file": "assets/popup.html-B-nQdHX8.js",
+    "file": "assets/popup.html-CqxuJHLy.js",
     "name": "popup.html",
     "src": "public/popup.html",
     "isEntry": true,
     "imports": [
-      "_styles-DBJypfxf.js",
-      "_browser-polyfill-pUwxThdB.js"
+      "_styles-5E_BME7k.js",
+      "_browser-polyfill-C9RkmLtm.js"
     ]
   },
   "src/background.ts": {
-    "file": "assets/background.ts-N-cNqxhV.js",
+    "file": "assets/background.ts-Bg1NS3su.js",
     "name": "background.ts",
     "src": "src/background.ts",
     "isEntry": true,
     "imports": [
-      "_browser-polyfill-pUwxThdB.js"
+      "_browser-polyfill-C9RkmLtm.js"
     ]
   },
   "src/content/content-script.ts": {
-    "file": "assets/content-script.ts-BTlcmo9b.js",
+    "file": "assets/content-script.ts-B0q4wj_E.js",
     "name": "content-script.ts",
     "src": "src/content/content-script.ts",
     "isEntry": true,
     "imports": [
-      "_styles-DBJypfxf.js",
-      "_browser-polyfill-pUwxThdB.js"
+      "_styles-5E_BME7k.js",
+      "_browser-polyfill-C9RkmLtm.js"
     ]
   }
 }
