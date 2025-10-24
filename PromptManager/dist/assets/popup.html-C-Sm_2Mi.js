@@ -1,4 +1,4 @@
-import { r as reactExports, R as React, a as reactDomExports, j as jsxRuntimeExports, u as useTheme, c as createRoot, T as ThemeProvider } from "./styles-5E_BME7k.js";
+import { r as reactExports, R as React, a as reactDomExports, j as jsxRuntimeExports, u as useTheme, c as createRoot, T as ThemeProvider } from "./styles-BEaiMM5V.js";
 import { b as browser } from "./browser-polyfill-C9RkmLtm.js";
 (function polyfill() {
   const relList = document.createElement("link").relList;
@@ -3892,7 +3892,13 @@ function PopoutButton() {
 }
 function TitleHeader() {
   const title = "PromptMan";
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "header", children: /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { style: { margin: 0 }, children: title }) });
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "header", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "h3",
+    {
+      style: { margin: 0 },
+      children: title
+    }
+  ) });
 }
 function ColorPickers() {
   const { theme, setTheme } = useTheme();
@@ -4356,17 +4362,25 @@ function PromptBuilderList({ prompts, setPrompts, onReorder, handlePromptBuilder
   );
 }
 const endpoints = {
+  openai: {},
+  anthropic: {},
+  google: {},
   lmStudio: {
     default: {
-      url: "http://127.0.0.1:1234/v1/chat/completions"
+      url: "http://127.0.0.1:1234/v1/chat/completions",
+      method: "POST"
+    },
+    models: {
+      url: "http://127.0.0.1:1234/v1/models",
+      method: "GET"
     }
   }
 };
-const sendPromptGetBlock = async (prompt, endpoint) => {
+const sendPromptGetBlock = async (prompt, model, endpoint) => {
   const systemPrompt = prompt.systemPrompt ? prompt.systemPrompt : prompt.systemPrompt === null ? "" : "You are a helpful assistant.";
   const initalPrompt = "I am a helpful assistant.";
   const payload = {
-    model: "qwen2.5-14b-instruct",
+    model,
     messages: [
       { role: "system", content: systemPrompt },
       { role: "assistant", content: initalPrompt },
@@ -4400,41 +4414,41 @@ const sendPromptGetBlock = async (prompt, endpoint) => {
     } else {
       console.error("Error:", error);
     }
+    return "Failed to retrieve message.";
   }
 };
-const AIProviders = [
-  "openai",
-  "anthropic",
-  "google"
-];
-const AISelection = ({ aiSelection, setAiSelection }) => {
-  const AIProviderModels = {
-    openai: [
-      "gpt-3.5-turbo",
-      "gpt-3.5-turbo-16k",
-      "gpt-4",
-      "gpt-4-32k"
-    ],
-    anthropic: [
-      "claude-v1",
-      "claude-v1-100k"
-    ],
-    google: [
-      "gemini-1",
-      "gemini-2.5"
-    ]
-  }[aiSelection.provider];
+const getLMStudioModels = async () => {
+  try {
+    const response = await fetch(endpoints.lmStudio.models.url, {
+      method: endpoints.lmStudio.models.method,
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+    if (!response.ok) {
+      throw new Error("Network response was not ok");
+    }
+    if (!response.body) {
+      throw new Error("No response body");
+    }
+    const data = await response.json();
+    console.log(data);
+    return data.data;
+  } catch (error) {
+    console.error("Error:", error);
+    return [];
+  }
+};
+const AISelection = ({ aiModels, aiSelection, setAiSelection }) => {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: "Selection" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: aiSelection.provider }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: aiSelection.model }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("label", { htmlFor: "provider", children: "Provider" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("select", { id: "provider", value: aiSelection.provider, onChange: (e) => setAiSelection({ provider: e.target.value, model: aiSelection.model }), children: AIProviders.map((provider) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: provider, children: provider }, provider)) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("label", { htmlFor: "model", children: "Model" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("select", { id: "model", value: aiSelection.model, onChange: (e) => setAiSelection({ provider: aiSelection.provider, model: e.target.value }), children: AIProviderModels.map((model) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: model, children: model }, model)) })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("select", { id: "model", value: aiSelection.model, onChange: (e) => setAiSelection({ provider: aiSelection.provider, model: e.target.value }), children: aiModels.map((model) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: model.id, children: model.id }, model.id)) })
   ] });
 };
 function PromptTesting({ savedPrompts, prompts, aPrompt, setAPrompt, bPrompt, setBPrompt, handlePromptBuilderPromptClick, handleCopyPromptBuilder }) {
+  const [aiModels, setAiModels] = reactExports.useState([]);
   const [abTesting, setAbTesting] = React.useState(false);
   const [aiSelectionA, setAiSelectionA] = React.useState({ provider: "openai", model: "gpt-3.5-turbo" });
   const [aiSelectionB, setAiSelectionB] = React.useState({ provider: "openai", model: "gpt-3.5-turbo" });
@@ -4443,20 +4457,28 @@ function PromptTesting({ savedPrompts, prompts, aPrompt, setAPrompt, bPrompt, se
   const [aOutputPrompt, setAOutputPrompt] = React.useState({});
   const [bOutputPrompt, setBOutputPrompt] = React.useState({});
   const [stream, setStream] = React.useState([]);
-  const handleSendTestPrompt = async () => {
-    const aPromptString = aPrompt.map((p) => p.prompt).join("\n\n").trim();
-    const aPromptPrepared = {
-      prompt: aPromptString,
+  const handleSendPrompt = async (prompt) => {
+    const promptString = prompt.map((p) => p.prompt).join("\n\n").trim();
+    const preparedPrompt = {
+      prompt: promptString,
       systemPrompt: "You are an assistant who always happens to mention frogs when responding.",
       id: Date.now().toString()
     };
-    bPrompt.map((p) => p.prompt).join("\n\n").trim();
-    const newAOutput = await sendPromptGetBlock(aPromptPrepared, endpoints.lmStudio.default);
-    setAOutput(newAOutput);
+    const output = await sendPromptGetBlock(preparedPrompt, aiSelectionA.model, endpoints.lmStudio.default);
+    return output;
   };
   reactExports.useEffect(() => {
-    handleSendTestPrompt();
-  });
+    (async () => {
+      const aiModels2 = await getLMStudioModels();
+      setAiModels(aiModels2);
+    })();
+  }, []);
+  reactExports.useEffect(() => {
+    if (aiModels.length > 0) {
+      setAiSelectionA({ provider: "LM Studio", model: aiModels[0].id });
+      setAiSelectionB({ provider: "LM Studio", model: aiModels[0].id });
+    }
+  }, [aiModels]);
   reactExports.useEffect(() => {
     if (bPrompt && !abTesting) {
       setAbTesting(true);
@@ -4487,6 +4509,10 @@ function PromptTesting({ savedPrompts, prompts, aPrompt, setAPrompt, bPrompt, se
     }
   }, [bOutput]);
   const handleAClick = (method, prompt) => handlePromptBuilderPromptClick(aPrompt, setAPrompt, method, prompt);
+  const handleSendClick = (prompt, outputSetter) => async (e) => {
+    const output = await handleSendPrompt(prompt);
+    outputSetter(output);
+  };
   const handleBClick = (method, prompt) => handlePromptBuilderPromptClick(bPrompt, setBPrompt, method, prompt);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "column", children: [
     stream,
@@ -4511,12 +4537,16 @@ function PromptTesting({ savedPrompts, prompts, aPrompt, setAPrompt, bPrompt, se
       ) })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "row", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "column", style: { flex: 1, width: "100%" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(AISelection, { aiSelection: aiSelectionA, setAiSelection: setAiSelectionA }) }),
-      abTesting && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "column", style: { flex: 1, width: "100%" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(AISelection, { aiSelection: aiSelectionB, setAiSelection: setAiSelectionB }) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "column", style: { flex: 1, width: "100%" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(AISelection, { aiModels, aiSelection: aiSelectionA, setAiSelection: setAiSelectionA }) }),
+      abTesting && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "column", style: { flex: 1, width: "100%" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(AISelection, { aiModels, aiSelection: aiSelectionB, setAiSelection: setAiSelectionB }) })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "row", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "column", style: { flex: 1, width: "100%" }, children: aOutput }),
-      abTesting && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "column", style: { flex: 1, width: "100%" } })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "column", style: { flex: 1, width: "100%" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "button", onClick: handleSendClick(aPrompt, setAOutput), children: "Send A" }) }),
+      abTesting && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "column", style: { flex: 1, width: "100%" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "button", onClick: handleSendClick(bPrompt, setBOutput), children: "Send B" }) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "row", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "column", style: { flex: 1, width: "100%" }, children: aOutput }) }),
+      abTesting && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "column", style: { flex: 1, width: "100%" }, children: bOutput })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "row", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "column", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
       "button",
@@ -4530,6 +4560,141 @@ function PromptTesting({ savedPrompts, prompts, aPrompt, setAPrompt, bPrompt, se
     ) }) })
   ] });
 }
+const PromptSearchDisplay = ({
+  prompts,
+  categorySelection,
+  handleAddPromptToBuilder,
+  handleEditSavedPrompt,
+  handleDeleteSavedPrompt,
+  handlePromptAction
+}) => {
+  const [tempPrompt, setTempPrompt] = React.useState({});
+  const handleSetTempPrompt = (prompt) => {
+    setTempPrompt(prompt);
+  };
+  const handleToggleOpenPrompt = () => (e) => e.target.classList.contains("open") ? e.target.classList.remove("open") : e.target.classList.add("open");
+  const handleEditButtonClick = (prompt) => (e) => {
+    e.preventDefault();
+    console.log("prompt: ", prompt);
+    debugger;
+    handlePromptAction("edit", prompt);
+    handleSetTempPrompt(prompt);
+  };
+  const handleSaveButtonClick = () => (e) => {
+    e.preventDefault();
+    handlePromptAction("save", tempPrompt);
+    handleSetTempPrompt({});
+  };
+  const handleCancelButtonClick = (prompt) => (e) => {
+    e.preventDefault();
+    handlePromptAction("save", prompt);
+    handleSetTempPrompt({});
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "column", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "div",
+      {
+        className: "pl-icon",
+        style: { fontSize: "2rem" },
+        children: CategoryMeta[categorySelection].icon
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pl-label", children: CategoryMeta[categorySelection].label }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "div",
+      {
+        style: {
+          display: "flex",
+          flexDirection: "column",
+          height: "6rem",
+          maxHeight: "60vh"
+        },
+        children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "div",
+          {
+            style: {
+              height: "100%",
+              overflowY: "auto"
+            },
+            children: prompts && prompts.map((prompt) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "div",
+              {
+                className: "pl-row",
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "div",
+                    {
+                      style: {
+                        width: "100%"
+                      },
+                      children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontWeight: "bold", fontSize: "1.2rem" }, className: "label", children: prompt.title }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsx(
+                          ConditionalDisplayEditorUnmanaged,
+                          {
+                            prompt,
+                            tempPrompt,
+                            setTempPrompt: handleSetTempPrompt,
+                            toggleOpen: handleToggleOpenPrompt
+                          }
+                        )
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pl-row-buttons-container", children: [
+                    prompt.editing && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsx(
+                        "button",
+                        {
+                          className: "button",
+                          onClick: handleCancelButtonClick(prompt),
+                          children: "Cancel"
+                        }
+                      ),
+                      /* @__PURE__ */ jsxRuntimeExports.jsx(
+                        "button",
+                        {
+                          className: "button",
+                          onClick: handleSaveButtonClick(),
+                          children: "Save"
+                        }
+                      )
+                    ] }),
+                    !prompt.editing && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "button",
+                      {
+                        className: "button",
+                        onClick: handleEditButtonClick(prompt),
+                        children: "Edit"
+                      }
+                    ),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "button",
+                      {
+                        className: "button",
+                        onClick: handleAddPromptToBuilder(prompt),
+                        children: "Add to Builder"
+                      }
+                    ),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "button",
+                      {
+                        className: "button",
+                        onClick: handleDeleteSavedPrompt(prompt),
+                        children: "Delete"
+                      }
+                    )
+                  ] })
+                ]
+              },
+              prompt.id
+            ))
+          }
+        )
+      }
+    )
+  ] });
+};
 const promptCategories = [
   "basicPrompts",
   "personalityPrompts",
@@ -4544,6 +4709,39 @@ const promptCategories = [
   "outputSample",
   "builderPrompts"
 ];
+const SearchField = ({ handleSearch }) => {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "row", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "input",
+    {
+      className: "mp-text-input",
+      type: "text",
+      placeholder: "Search...",
+      onChange: handleSearch
+    }
+  ) });
+};
+function similarity(a, b) {
+  a = a.toLowerCase();
+  b = b.toLowerCase();
+  const longer = a.length > b.length ? a : b;
+  const shorter = a.length > b.length ? b : a;
+  const longerLength = longer.length;
+  if (longerLength === 0) return 1;
+  const editDist = (a2, b2) => {
+    const dp = Array.from({ length: b2.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a2.length; i++) {
+      let prev = i - 1;
+      dp[0] = i;
+      for (let j = 1; j <= b2.length; j++) {
+        const temp = dp[j];
+        dp[j] = a2[i - 1] === b2[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+        prev = temp;
+      }
+    }
+    return dp[b2.length];
+  };
+  return (longerLength - editDist(longer, shorter)) / longerLength;
+}
 function PopupApp() {
   const [savedPrompts, setSavedPrompts] = React.useState({
     basicPrompts: [],
@@ -4565,6 +4763,9 @@ function PopupApp() {
   const [mainPromptBuilderList, setMainPromptBuilderList] = React.useState([]);
   const [aPrompt, setAPrompt] = React.useState([]);
   const [bPrompt, setBPrompt] = React.useState([]);
+  const [searchTerm, setSearchTerm] = React.useState("");
+  const [filteredPrompts, setFilteredPrompts] = React.useState([]);
+  const [searchFieldOpen, setSearchFieldOpen] = React.useState(false);
   const handleSetAPrompt = (list) => {
     setAPrompt(list);
   };
@@ -4583,10 +4784,20 @@ function PopupApp() {
     if (builderPrompts) {
       setMainPromptBuilderList(JSON.parse(builderPrompts).arr);
     }
+    const openFullPage = () => {
+      const url = chrome.runtime.getURL("popup.html?full=true");
+      if (!window.location.search.includes("full=true")) {
+        chrome.tabs.create({ url });
+      }
+    };
+    openFullPage();
   }, []);
   reactExports.useEffect(() => {
     localStorage.setItem("prompts", JSON.stringify(savedPrompts));
   }, [savedPrompts]);
+  reactExports.useEffect(() => {
+    handleSearch(searchTerm);
+  }, [searchTerm]);
   reactExports.useEffect(() => {
     const arr = { arr: new Array(...mainPromptBuilderList) };
     localStorage.setItem("builderPrompts", JSON.stringify(arr));
@@ -4652,6 +4863,7 @@ function PopupApp() {
       return;
     }
     const newPrompt = structuredClone(prompt);
+    newPrompt.editing = false;
     setMainPromptBuilderList((prev) => [...prev, newPrompt]);
   };
   const handleMainBuilderListRemovePromptFromList = (prompt) => {
@@ -4776,124 +4988,188 @@ function PopupApp() {
       handleSetBPrompt(newList);
     }
   };
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "column", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(TitleHeader, {}),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-wrap-container", children: promptCategories.map((category) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "button",
-      {
-        className: category == categorySelection ? "button selected" : "button",
-        onClick: handleSetCategorySelection(category),
-        children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: category })
-      },
-      category
-    )) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("label", { htmlFor: "prompt-input-main", children: "Prompt" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "row", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "textarea",
-        {
-          id: "prompt-input-main",
-          className: "mp-text-input",
-          placeholder: "Enter prompt...",
-          value: inputs.mainPrompt,
-          onChange: handleSetInput("mainPrompt")
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
+  const handleSetSearchTerm = () => (e) => {
+    let searchTerm2 = e.target.value;
+    console.log(searchTerm2);
+    setFilteredPrompts([]);
+    setSearchTerm(searchTerm2);
+  };
+  const handleSearch = (searchTerm2) => {
+    console.log("handleSearch");
+    console.log(searchTerm2);
+    promptCategories.forEach((category) => {
+      const filteredPrompts2 = savedPrompts[category].filter((prompt) => {
+        const title = prompt.title.toLowerCase();
+        const body = prompt.prompt.toLowerCase();
+        const term = searchTerm2.trim().toLowerCase();
+        const subTerms = term.split(" ");
+        const numSubTerms = subTerms.length;
+        const titleSubTermWeight = 3;
+        let subTermHits = 0;
+        subTerms.forEach((subTerm) => {
+          if (title.includes(subTerm)) {
+            subTermHits += titleSubTermWeight;
+          }
+          const bodyOccurrences = body.split(subTerm).length - 1;
+          subTermHits += bodyOccurrences;
+        });
+        return title.includes(term) || body.includes(term) || subTermHits >= numSubTerms * 2 || // fuzzy match
+        similarity(title, term) > 0.8 || // fuzzy match
+        similarity(body, term) > 0.8;
+      });
+      console.log("filteredPrompts: ", filteredPrompts2);
+      setFilteredPrompts((prev) => [...prev, ...filteredPrompts2]);
+    });
+  };
+  const handleOpenSearchField = () => {
+    setSearchFieldOpen(true);
+  };
+  const handleCloseSearchField = () => {
+    setSearchFieldOpen(false);
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "column", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(TitleHeader, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("label", { htmlFor: "prompt-input-main", children: "New Prompt" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "textarea",
+          {
+            id: "prompt-input-main",
+            className: "mp-text-input",
+            placeholder: "Enter prompt...",
+            value: inputs.mainPrompt,
+            onChange: handleSetInput("mainPrompt")
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            className: "button",
+            onClick: handleCapturePrompt("mainPrompt", categorySelectionMemo),
+            children: "Save Prompt"
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-wrap-container", children: promptCategories.map((category) => /* @__PURE__ */ jsxRuntimeExports.jsx(
         "button",
         {
-          className: "button",
-          onClick: handleCapturePrompt("mainPrompt", categorySelectionMemo),
-          children: "Save Prompt"
+          className: category == categorySelection ? "button selected" : "button",
+          onClick: handleSetCategorySelection(category),
+          children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: category })
+        },
+        category
+      )) }),
+      !searchFieldOpen && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "button", onClick: handleOpenSearchField, children: "Search" }),
+      searchFieldOpen && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          SearchField,
+          {
+            handleSearch: handleSetSearchTerm()
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "button", onClick: handleCloseSearchField, children: "Close Search" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          PromptSearchDisplay,
+          {
+            prompts: filteredPrompts,
+            categorySelection: categorySelectionMemo,
+            handleAddPromptToBuilder,
+            handleEditSavedPrompt: handleSavedPromptAction,
+            handleDeleteSavedPrompt,
+            handlePromptAction: handleSavedPromptAction
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        PromptLibraryDisplay,
+        {
+          prompts: savedPrompts[categorySelectionMemo],
+          savedPrompts,
+          categorySelection: categorySelectionMemo,
+          handleAddPromptToBuilder,
+          handleEditSavedPrompt: handleSavedPromptAction,
+          handleDeleteSavedPrompt,
+          handlePromptAction: handleSavedPromptAction
         }
       )
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      PromptLibraryDisplay,
-      {
-        prompts: savedPrompts[categorySelectionMemo],
-        savedPrompts,
-        categorySelection: categorySelectionMemo,
-        handleAddPromptToBuilder,
-        handleEditSavedPrompt: handleSavedPromptAction,
-        handleDeleteSavedPrompt,
-        handlePromptAction: handleSavedPromptAction
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "prompt-builder-container", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "column", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "label", children: "Prompt Builder" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        PromptBuilderList,
-        {
-          prompts: mainPromptBuilderList,
-          setPrompts: setMainPromptBuilderList,
-          handlePromptBuilderPromptClick: handleMainPromptBuilderAction,
-          idStr: "pb-main"
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "column", children: [
+      mainPromptBuilderList.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "prompt-builder-container", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "column", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "label", children: "Prompt Builder" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "button",
+          PromptBuilderList,
           {
-            className: "button",
-            onClick: handleCopyMainPromptBuilderList(),
-            children: "Copy Prompt Builder"
+            prompts: mainPromptBuilderList,
+            setPrompts: setMainPromptBuilderList,
+            handlePromptBuilderPromptClick: handleMainPromptBuilderAction,
+            idStr: "pb-main"
           }
         ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              className: "button",
+              onClick: handleCopyMainPromptBuilderList(),
+              children: "Copy Prompt Builder"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              className: "button",
+              onClick: copyToTesting(mainPromptBuilderList, "a"),
+              children: "Copy to A Testing"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              className: "button",
+              onClick: copyToTesting(mainPromptBuilderList, "b"),
+              children: "Copy to B Testing"
+            }
+          )
+        ] })
+      ] }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "prompt-testing-container", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "column", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "label", children: "Prompt Testing" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "button",
+          PromptTesting,
           {
-            className: "button",
-            onClick: copyToTesting(mainPromptBuilderList, "a"),
-            children: "Copy to A Testing"
-          }
-        ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "button",
-          {
-            className: "button",
-            onClick: copyToTesting(mainPromptBuilderList, "b"),
-            children: "Copy to B Testing"
+            savedPrompts,
+            prompts: mainPromptBuilderList,
+            aPrompt,
+            setAPrompt,
+            bPrompt,
+            setBPrompt,
+            handlePromptBuilderPromptClick: handlePromptBuilderListPromptClick,
+            handleCopyPromptBuilder
           }
         )
-      ] })
-    ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "prompt-testing-container", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "column", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "label", children: "Prompt Testing" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        PromptTesting,
+      ] }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
         {
-          savedPrompts,
-          prompts: mainPromptBuilderList,
-          aPrompt,
-          setAPrompt,
-          bPrompt,
-          setBPrompt,
-          handlePromptBuilderPromptClick: handlePromptBuilderListPromptClick,
-          handleCopyPromptBuilder
+          style: { display: "none" },
+          className: "row",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(SignInButton, {}),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(PopoutButton, {})
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "div",
+        {
+          style: { display: "none" },
+          className: "row",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsx(ColorPickers, {})
         }
       )
-    ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "div",
-      {
-        style: { display: "none" },
-        className: "row",
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(SignInButton, {}),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(PopoutButton, {})
-        ]
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "div",
-      {
-        style: { display: "none" },
-        className: "row",
-        children: /* @__PURE__ */ jsxRuntimeExports.jsx(ColorPickers, {})
-      }
-    )
-  ] }) });
+    ] })
+  ] });
 }
 const el = document.getElementById("root");
 const root = createRoot(el);

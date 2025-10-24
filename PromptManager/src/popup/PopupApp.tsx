@@ -23,6 +23,7 @@ import { PromptBuilderSortableItem } from "../components/PromptBuilderSortableIt
 import { onDoubleClick } from '../utilities/onDoubleClick';
 import PromptBuilderList from "../components/PromptBuilderList";
 import type { PromptBuilderRowMethods, SavedPromptRowMethods } from "../models/PromptRowMethods";
+import { PromptSearchDisplay } from "../components/PromptSearchDisplay";
 
 export const promptCategories =[
   "basicPrompts",
@@ -146,6 +147,46 @@ function StoredPromptItem({ prompt, setPrompt, handleStoredPromptClick }: {promp
   );
 }
 
+const SearchField = ({handleSearch}: {handleSearch: (e: React.ChangeEvent<HTMLInputElement>) => void}) => {
+  return (
+    <div className="row">
+      <input
+        className="mp-text-input"
+        type="text"
+        placeholder="Search..."
+        onChange={handleSearch}
+      />
+    </div>
+  );
+}
+
+function similarity(a: string, b: string) {
+  a = a.toLowerCase();
+  b = b.toLowerCase();
+
+  const longer = a.length > b.length ? a : b;
+  const shorter = a.length > b.length ? b : a;
+  const longerLength = longer.length;
+  if (longerLength === 0) return 1.0;
+
+  const editDist = (a: string, b: string) => {
+    const dp = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = i - 1;
+      dp[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const temp = dp[j];
+        dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+        prev = temp;
+      }
+    }
+    return dp[b.length];
+  };
+
+  return (longerLength - editDist(longer, shorter)) / longerLength;
+}
+
+
 export function PopupApp() {
 
   const [savedPrompts, setSavedPrompts] = React.useState<{[K in PromptCategory]: Prompt[]}>({
@@ -173,6 +214,10 @@ export function PopupApp() {
   const [aPrompt, setAPrompt] = React.useState<Prompt[]>([]);
   const [bPrompt, setBPrompt] = React.useState<Prompt[]>([]);
 
+  const [searchTerm, setSearchTerm] = React.useState("");
+  const [filteredPrompts, setFilteredPrompts] = React.useState<Prompt[]>([]);
+  const [searchFieldOpen, setSearchFieldOpen] = React.useState(false);
+
   const handleSetAPrompt = (list: Prompt[]) => {
     setAPrompt(list);
   }
@@ -196,11 +241,24 @@ export function PopupApp() {
     if (builderPrompts) {
       setMainPromptBuilderList(JSON.parse(builderPrompts).arr);
     }
+
+    const openFullPage = () => {
+      const url = chrome.runtime.getURL('popup.html?full=true');
+      if (!window.location.search.includes('full=true')) {
+        chrome.tabs.create({ url });
+      }
+    };
+
+    openFullPage();
   }, []);
 
   useEffect(() => {
     localStorage.setItem("prompts", JSON.stringify(savedPrompts));
   }, [savedPrompts]);
+
+  useEffect(() => {
+    handleSearch(searchTerm);
+  }, [searchTerm]);
 
   useEffect(() => {
     const arr = {arr: new Array(...mainPromptBuilderList)} as {arr: typeof mainPromptBuilderList};
@@ -290,6 +348,7 @@ export function PopupApp() {
         return;
       }
       const newPrompt = structuredClone(prompt);
+      newPrompt.editing = false;
       setMainPromptBuilderList((prev) => [...prev, newPrompt]);
     };
 
@@ -449,6 +508,7 @@ export function PopupApp() {
     handleSetAPrompt(newList);
   }
 
+  // Copy a builder prompt to an A/B testing field
   const copyToTesting = (list: Prompt[], side: "a" | "b") =>
     (e: React.MouseEvent<HTMLButtonElement>) => {
       // make a shallow copy of list
@@ -462,10 +522,83 @@ export function PopupApp() {
       }
     }
 
+    const handleSetSearchTerm = () =>(e: React.ChangeEvent<HTMLInputElement>) => {
+      let searchTerm = e.target.value;
+      console.log(searchTerm);
+      setFilteredPrompts([]);
+      setSearchTerm(searchTerm);
+    };
+
+    const handleSearch = (searchTerm: string) => {
+      console.log("handleSearch");
+      console.log(searchTerm);
+      promptCategories.forEach((category) => {
+        const filteredPrompts =
+          savedPrompts[category].filter((prompt) => {
+            const title = prompt.title.toLowerCase();
+            const body = prompt.prompt.toLowerCase();
+            const term = searchTerm.trim().toLowerCase();
+            const subTerms = term.split(" ");
+            const numSubTerms = subTerms.length;
+            const titleSubTermWeight = 3;
+            let subTermHits = 0;
+            subTerms.forEach((subTerm) => {
+              if (title.includes(subTerm)) {
+                subTermHits += titleSubTermWeight;
+              }
+              const bodyOccurrences = body.split(subTerm).length - 1;
+              subTermHits += bodyOccurrences;
+            });
+
+
+
+            return (
+              title.includes(term) ||
+              body.includes(term) ||
+              subTermHits >= numSubTerms * 2 || // fuzzy match
+              similarity(title, term) > 0.8 ||   // fuzzy match
+              similarity(body, term) > 0.8
+            );
+          });
+        console.log("filteredPrompts: ", filteredPrompts);
+        setFilteredPrompts((prev: Prompt[]) => [...prev, ...filteredPrompts]);
+      })
+
+    };
+
+    const handleOpenSearchField = () => {
+      setSearchFieldOpen(true);
+    };
+
+    const handleCloseSearchField = () => {
+      setSearchFieldOpen(false);
+    };
+
+
+
   return (
     <div className="container">
       <div className="column">
         <TitleHeader/>
+        {/* new prompt */}
+        <label htmlFor="prompt-input-main">
+          New Prompt
+        </label>
+        <div className="row">
+          <textarea
+            id="prompt-input-main"
+            className="mp-text-input"
+            placeholder="Enter prompt..."
+            value={inputs.mainPrompt}
+            onChange={handleSetInput("mainPrompt")}
+          />
+          <button
+            className="button"
+            onClick={handleCapturePrompt("mainPrompt", categorySelectionMemo)}
+          >
+            Save Prompt
+          </button>
+        </div>
 
         {/* prompt category buttons */}
         <div className="flex-wrap-container">
@@ -482,71 +615,84 @@ export function PopupApp() {
           ))}
         </div>
 
-        {/* new prompt */}
-        <label htmlFor="prompt-input-main">
-          Prompt
-        </label>
-        <div className="row">
-          <textarea
-            id="prompt-input-main"
-            className="mp-text-input"
-            placeholder="Enter prompt..."
-            value={inputs.mainPrompt}
-            onChange={handleSetInput("mainPrompt")}
+        <div className="search-container">
+          {
+            !searchFieldOpen &&
+            <button className="button" onClick={handleOpenSearchField} >
+              Search
+            </button>
+          }
+          {
+            searchFieldOpen &&
+            <>
+              <SearchField
+                handleSearch={handleSetSearchTerm()}
+              />
+              <button className="button" onClick={handleCloseSearchField} >
+                Close Search
+              </button>
+              <PromptSearchDisplay
+                prompts={filteredPrompts}
+                categorySelection={categorySelectionMemo}
+                handleAddPromptToBuilder={handleAddPromptToBuilder}
+                handleEditSavedPrompt={handleSavedPromptAction}
+                handleDeleteSavedPrompt={handleDeleteSavedPrompt}
+                handlePromptAction={handleSavedPromptAction}
+              />
+            </>
+          }
+        </div>
+        <div className="library-container">
+          {/* prompt library - selected category */}
+          <PromptLibraryDisplay
+            prompts={savedPrompts[categorySelectionMemo]}
+            savedPrompts={savedPrompts}
+            categorySelection={categorySelectionMemo}
+            handleAddPromptToBuilder={handleAddPromptToBuilder}
+            handleEditSavedPrompt={handleSavedPromptAction}
+            handleDeleteSavedPrompt={handleDeleteSavedPrompt}
+            handlePromptAction={handleSavedPromptAction}
           />
-
-          <button
-            className="button"
-            onClick={handleCapturePrompt("mainPrompt", categorySelectionMemo)}
-          >
-            Save Prompt
-          </button>
         </div>
-
-        {/* prompt library - selected category */}
-        <PromptLibraryDisplay
-          prompts={savedPrompts[categorySelectionMemo]}
-          savedPrompts={savedPrompts}
-          categorySelection={categorySelectionMemo}
-          handleAddPromptToBuilder={handleAddPromptToBuilder}
-          handleEditSavedPrompt={handleSavedPromptAction}
-          handleDeleteSavedPrompt={handleDeleteSavedPrompt}
-          handlePromptAction={handleSavedPromptAction}
-        />
-
-        {/* prompt builder */}
-        <div className="prompt-builder-container">
-          <div className="column">
-            <div className="label">Prompt Builder</div>
-            <PromptBuilderList
-              prompts={mainPromptBuilderList}
-              setPrompts={setMainPromptBuilderList}
-              handlePromptBuilderPromptClick={handleMainPromptBuilderAction}
-              idStr={"pb-main"}
-            />
-            <div>
-              <button
-                className="button"
-                onClick={handleCopyMainPromptBuilderList()}
-              >
-                Copy Prompt Builder
-              </button>
-              <button
-                className="button"
-                onClick={copyToTesting(mainPromptBuilderList, "a")}
-              >
-                Copy to A Testing
-              </button>
-              <button
-                className="button"
-                onClick={copyToTesting(mainPromptBuilderList, "b")}
-              >
-                Copy to B Testing
-              </button>
+      </div>
+      <div className="column">
+        <div className="builder-container">
+          {/* prompt builder */}
+          {
+            mainPromptBuilderList.length > 0 &&
+            <div className="builder-display prompt-list-container">
+              <div className="column">
+                <div className="label">Prompt Builder</div>
+                <PromptBuilderList
+                  prompts={mainPromptBuilderList}
+                  setPrompts={setMainPromptBuilderList}
+                  handlePromptBuilderPromptClick={handleMainPromptBuilderAction}
+                  idStr={"pb-main"}
+                />
+                <div>
+                  <button
+                    className="button"
+                    onClick={handleCopyMainPromptBuilderList()}
+                  >
+                    Copy Prompt Builder
+                  </button>
+                  <button
+                    className="button"
+                    onClick={copyToTesting(mainPromptBuilderList, "a")}
+                  >
+                    Copy to A Testing
+                  </button>
+                  <button
+                    className="button"
+                    onClick={copyToTesting(mainPromptBuilderList, "b")}
+                  >
+                    Copy to B Testing
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
+          }
         </div>
-
         { /* prompt testing */}
         <div className="prompt-testing-container">
           <div className="column">

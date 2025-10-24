@@ -59,8 +59,11 @@ body, main {
 
 /* simple components */
 .container {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
   padding: 12px;
-  width: 600px;
+  width: 1200px;
   box-sizing: border-box;
 }
 
@@ -232,6 +235,7 @@ body, main {
 }
 
 .column {
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 8px;

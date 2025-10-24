@@ -10,7 +10,7 @@ import { Prompt } from '../popup/PopupApp';
  * @param endpoint
  * @param streamSetter
  */
-export const sendPromptGetBlock = async (prompt: Prompt, endpoint: any) => {
+export const sendPromptGetBlock = async (prompt: Prompt, model: string, endpoint: any) => {
     // must pass 'null' to bypass a default prompt
     const systemPrompt = prompt.systemPrompt
       ? prompt.systemPrompt
@@ -26,7 +26,7 @@ export const sendPromptGetBlock = async (prompt: Prompt, endpoint: any) => {
         : "I am a helpful assistant.";
 
     const payload = {
-      model: "qwen2.5-14b-instruct",
+      model,
       messages: [
         { role: "system",     content: systemPrompt },
         { role: "assistant",  content: initalPrompt },
@@ -51,7 +51,7 @@ export const sendPromptGetBlock = async (prompt: Prompt, endpoint: any) => {
         throw new Error('No response body');
       }
       const data = await response.json();
-      return data.choices[0].message.content;
+      return data.choices[0].message.content as string;
 
     } catch (error) {
       if (error instanceof Error && error.message === 'Network response was not ok') {
@@ -61,5 +61,6 @@ export const sendPromptGetBlock = async (prompt: Prompt, endpoint: any) => {
       } else {
         console.error('Error:', error);
       }
+      return "Failed to retrieve message.";
     }
 }

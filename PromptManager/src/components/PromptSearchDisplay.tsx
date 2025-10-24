@@ -1,0 +1,136 @@
+import React from "react";
+import { Prompt, PromptCategory } from "../popup/PopupApp";
+import { CategoryMeta } from "../models/CategoryMeta";
+import type { SavedPromptRowMethods } from "../models/PromptRowMethods";
+import { ConditionalDisplayEditor, ConditionalDisplayEditorUnmanaged } from "./ConditionalDisplayEditor";
+export const PromptSearchDisplay = ({
+  prompts,
+  categorySelection,
+  handleAddPromptToBuilder,
+  handleEditSavedPrompt,
+  handleDeleteSavedPrompt,
+  handlePromptAction,
+}: {
+  prompts: Prompt[],
+  categorySelection: PromptCategory,
+  handleAddPromptToBuilder: (prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => void,
+  handleEditSavedPrompt: (method: SavedPromptRowMethods, prompt: Prompt) => void,
+  handleDeleteSavedPrompt: (prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => void
+  handlePromptAction: (method: SavedPromptRowMethods, prompt: Prompt) => void,
+}) => {
+  const [tempPrompt, setTempPrompt] = React.useState({} as Prompt);
+
+  const handleSetTempPrompt = (prompt: Prompt) => {
+    setTempPrompt(prompt);
+  }
+
+  const handleToggleOpenPrompt = () =>
+    (e: React.MouseEvent<HTMLDivElement>) =>
+    (e.target as HTMLDivElement).classList.contains("open")
+      ? (e.target as HTMLDivElement).classList.remove("open")
+      : (e.target as HTMLDivElement).classList.add("open");
+
+  const handleEditButtonClick = (prompt: Prompt) =>
+    (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
+      e.preventDefault();
+      console.log("prompt: ", prompt);
+      debugger;
+      handlePromptAction("edit", prompt);
+      handleSetTempPrompt(prompt);
+    }
+
+  const handleSaveButtonClick = () =>
+    (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
+      e.preventDefault();
+      handlePromptAction("save", tempPrompt);
+      handleSetTempPrompt({} as Prompt);
+    }
+
+  const handleCancelButtonClick = (prompt: Prompt) =>
+    (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
+      e.preventDefault();
+      handlePromptAction("save", prompt);
+      handleSetTempPrompt({} as Prompt);
+    }
+
+  return (
+    <div className="column search-display prompt-list-container">
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          height: "6rem",
+          maxHeight: "60vh",
+        }}
+      >
+        <div
+          style={{
+            height: "100%",
+            overflowY: "auto",
+          }}
+        >
+          {prompts
+          && prompts.map((prompt) => (
+            <div
+              key={prompt.id}
+              className="pl-row"
+            >
+              <div
+                style={{
+                  width: "100%",
+                }}
+              >
+                <div style={{ fontWeight: "bold", fontSize: "1.2rem" }} className="label">{prompt.title}</div>
+                <ConditionalDisplayEditorUnmanaged
+                  prompt={prompt}
+                  tempPrompt={tempPrompt}
+                  setTempPrompt={handleSetTempPrompt}
+                  toggleOpen={handleToggleOpenPrompt}
+                />
+              </div>
+              <div className="pl-row-buttons-container">
+                {prompt.editing &&
+                  <>
+                    <button
+                      className="button"
+                      onClick={handleCancelButtonClick(prompt)}
+                      >
+                      Cancel
+                    </button>
+                    <button
+                      className="button"
+                      onClick={handleSaveButtonClick()}
+                      >
+                      Save
+                    </button>
+                  </>
+                }
+                {!prompt.editing &&
+                  <button
+                    className="button"
+                    onClick={handleEditButtonClick(prompt)}
+                  >
+                    Edit
+                  </button>
+                }
+                <button
+                  className="button"
+                  onClick={handleAddPromptToBuilder(prompt)}
+                >
+                  Add to Builder
+                </button>
+                <button
+                  className="button"
+                  onClick={handleDeleteSavedPrompt(prompt)}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))
+          }
+        </div>
+      </div>
+    </div>
+  )
+}

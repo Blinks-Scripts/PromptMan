@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Vite + React + TS extension starter with popout Shadow DOM and dynamic theming",
   "action": {
-    "default_popup": "/public/popup.html",
+    "default_popup": "popup.html",
     "default_icon": {
       "128": "icons/apple.jpeg"
     }

@@ -1,53 +1,57 @@
 import React from 'react';
 import { useEffect } from 'react';
 import { useState } from 'react';
-import { Prompt, PromptCategory, promptCategories, PromptBuilderRowMethods } from '../popup/PopupApp';
+import { Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
 import PromptBuilderList from './PromptBuilderList';
 import { sendPromptGetStream } from '../utilities/sendPromptGetStream';
 import { endpoints } from '../models/Endpoints';
 import { sendPromptGetBlock } from '../utilities/sendPromptGetBlock';
+import type { PromptBuilderRowMethods } from '../models/PromptRowMethods';
+import { ModelsResponse } from '../models/LMStudioTypes';
 
 const AIProviders = [
   "openai",
   "anthropic",
-  "google"
+  "google",
+  "LM Studio"
 ] as const;
 export type AIProvider = typeof AIProviders[number];
 
-export const AISelection = ({aiSelection, setAiSelection}: {aiSelection: {provider: AIProvider, model: string}, setAiSelection: (aiSelection: {provider: AIProvider, model: string}) => void}) => {
+const getLMStudioModels = async () => {
+  try {
+    const response = await fetch(endpoints.lmStudio.models.url, {
+      method: endpoints.lmStudio.models.method,
+      headers: {
+        'Content-Type': 'application/json'
+      },
+    });
+    if (!response.ok ) {
+      throw new Error('Network response was not ok');
+    }
+    if (!response.body) {
+      throw new Error('No response body');
+    }
+    const data = await response.json();
+    console.log(data);
 
-  const AIProviderModels = {
-    openai: [
-      "gpt-3.5-turbo",
-      "gpt-3.5-turbo-16k",
-      "gpt-4",
-      "gpt-4-32k"
-    ] as const,
-    anthropic: [
-      "claude-v1",
-      "claude-v1-100k"
-    ] as const,
-    google: [
-      "gemini-1",
-      "gemini-2.5"
-    ] as const
-  }[aiSelection.provider];
+    return data.data as ModelsResponse[];
+
+  } catch (error) {
+    console.error('Error:', error);
+    return [];
+  }
+}
+
+export const AISelection = ({aiModels, aiSelection, setAiSelection}: {aiModels: ModelsResponse[], aiSelection: {provider: AIProvider, model: string}, setAiSelection: (aiSelection: {provider: AIProvider, model: string}) => void}) => {
 
   return (
     <div>
       <div>Selection</div>
-      <div>{aiSelection.provider}</div>
       <div>{aiSelection.model}</div>
-      <label htmlFor="provider">Provider</label>
-      <select id="provider" value={aiSelection.provider} onChange={(e) => setAiSelection({provider: e.target.value as AIProvider, model: aiSelection.model})}>
-        {AIProviders.map((provider) => (
-          <option key={provider} value={provider}>{provider}</option>
-        ))}
-      </select>
       <label htmlFor="model">Model</label>
       <select id="model" value={aiSelection.model} onChange={(e) => setAiSelection({provider: aiSelection.provider, model: e.target.value})}>
-        {AIProviderModels.map((model) => (
-          <option key={model} value={model}>{model}</option>
+        {aiModels.map((model) => (
+          <option key={model.id} value={model.id}>{model.id}</option>
         ))}
       </select>
     </div>
@@ -66,6 +70,8 @@ export function PromptTesting(
     handleCopyPromptBuilder: (list: Prompt[]) => (e: React.MouseEvent<HTMLButtonElement>) => void
   }) {
 
+  const [aiModels, setAiModels] = useState<ModelsResponse[]>([]);
+
   const [abTesting, setAbTesting] = React.useState(false);
 
   const [aiSelectionA, setAiSelectionA] = React.useState({provider: "openai" as AIProvider, model: "gpt-3.5-turbo"});
@@ -80,10 +86,10 @@ export function PromptTesting(
   const [stream, setStream] = React.useState<any>([]);
 
 
-  const handleSendTestPrompt = async () => {
-    const aPromptString = aPrompt.map((p) => p.prompt).join("\n\n").trim();
-    const aPromptPrepared: Prompt = {
-      prompt: aPromptString,
+  const handleSendPrompt = async (prompt: Prompt[]) => {
+    const promptString = prompt.map((p) => p.prompt).join("\n\n").trim();
+    const preparedPrompt: Prompt = {
+      prompt: promptString,
       systemPrompt: "You are an assistant who always happens to mention frogs when responding.",
       initalPrompt: "",
       title: "Input",
@@ -92,14 +98,23 @@ export function PromptTesting(
       editing: false,
       isEdited: false
     }
-    const bPromptString = bPrompt.map((p) => p.prompt).join("\n\n").trim();
-    const newAOutput = await sendPromptGetBlock(aPromptPrepared, endpoints.lmStudio.default);
-    setAOutput(newAOutput);
+    const output = await sendPromptGetBlock(preparedPrompt, aiSelectionA.model, endpoints.lmStudio.default);
+    return output;
   }
 
   useEffect(() => {
-    handleSendTestPrompt();
-  })
+    (async () => {
+      const aiModels = await getLMStudioModels();
+      setAiModels(aiModels);
+    })();
+  }, []);
+
+  useEffect(() => {
+    if ( aiModels.length > 0 ) {
+      setAiSelectionA({provider: "LM Studio", model: aiModels[0].id});
+      setAiSelectionB({provider: "LM Studio", model: aiModels[0].id})
+    }
+  }, [aiModels]);
 
   useEffect(() => {
     if (bPrompt && !abTesting) {
@@ -136,6 +151,10 @@ export function PromptTesting(
   const handleAClick = (method: PromptBuilderRowMethods, prompt: Prompt) =>
     handlePromptBuilderPromptClick(aPrompt, setAPrompt, method, prompt);
 
+  const handleSendClick = (prompt: Prompt[], outputSetter: React.Dispatch<React.SetStateAction<string>>) => async (e: React.MouseEvent<HTMLButtonElement>) => {
+    const output = await handleSendPrompt(prompt);
+    outputSetter(output);
+  }
 
   const handleBClick = (method: PromptBuilderRowMethods, prompt: Prompt) =>
     handlePromptBuilderPromptClick(bPrompt, setBPrompt, method, prompt);
@@ -167,21 +186,34 @@ export function PromptTesting(
       {/* model */}
       <div className="row">
         <div className="column" style={{flex: 1,width: "100%"}}>
-          <AISelection aiSelection={aiSelectionA} setAiSelection={setAiSelectionA}/>
+          <AISelection aiModels={aiModels} aiSelection={aiSelectionA} setAiSelection={setAiSelectionA}/>
         </div>
         { abTesting &&
           <div className="column" style={{flex: 1,width: "100%"}}>
-            <AISelection aiSelection={aiSelectionB} setAiSelection={setAiSelectionB}/>
+            <AISelection aiModels={aiModels} aiSelection={aiSelectionB} setAiSelection={setAiSelectionB}/>
+          </div>
+        }
+      </div>
+      <div className="row">
+        <div className="column" style={{flex: 1,width: "100%"}}>
+          <button className="button" onClick={handleSendClick(aPrompt, setAOutput)}>Send A</button>
+        </div>
+        { abTesting &&
+          <div className="column" style={{flex: 1,width: "100%"}}>
+            <button className="button" onClick={handleSendClick(bPrompt, setBOutput)}>Send B</button>
           </div>
         }
       </div>
       {/* output */}
       <div className="row">
-        <div className="column" style={{flex: 1,width: "100%"}}>
-          {aOutput}
-        </div>
+        <>
+          <div className="column" style={{flex: 1,width: "100%"}}>
+            {aOutput}
+          </div>
+        </>
         { abTesting &&
           <div className="column" style={{flex: 1,width: "100%"}}>
+            {bOutput}
           </div>
         }
       </div>

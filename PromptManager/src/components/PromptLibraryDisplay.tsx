@@ -56,7 +56,7 @@ export const PromptLibraryDisplay = ({
     }
 
   return (
-    <div className="column">
+    <div className="column library-display prompt-list-container">
       <div className="pl-icon"
       style={{fontSize: "2rem"}}>{CategoryMeta[categorySelection].icon}</div>
       <div className="pl-label">{CategoryMeta[categorySelection].label}</div>

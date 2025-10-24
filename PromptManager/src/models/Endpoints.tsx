@@ -12,7 +12,12 @@ export const endpoints = {
   google: {},
   lmStudio: {
     default: {
-      url: "http://127.0.0.1:1234/v1/chat/completions"
+      url: "http://127.0.0.1:1234/v1/chat/completions",
+      method: "POST"
     },
+    models: {
+      url: "http://127.0.0.1:1234/v1/models",
+      method: "GET"
+    }
   }
 } as const;
