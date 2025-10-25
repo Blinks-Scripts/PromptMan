@@ -160,7 +160,7 @@ export function PromptTesting(
     handlePromptBuilderPromptClick(bPrompt, setBPrompt, method, prompt);
 
   return (
-    <div className="column">
+    <div className="column prompt-testing-display">
       {/* input */}
       {stream}
       <div className="row">

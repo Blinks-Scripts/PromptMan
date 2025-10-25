@@ -55,6 +55,12 @@ export const PromptSearchDisplay = ({
 
   return (
     <div className="column search-display prompt-list-container">
+      <div className="pl-icon" style={{fontSize: "2rem"}}>
+        {CategoryMeta["search"].icon}
+      </div>
+      <div className="pl-label">
+        {CategoryMeta["search"].label}
+      </div>
       <div
         style={{
           display: "flex",

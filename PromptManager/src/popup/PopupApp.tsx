@@ -37,7 +37,8 @@ export const promptCategories =[
   "procedurePrompts",
   "inputSample",
   "outputSample",
-  "builderPrompts"
+  "builderPrompts",
+  "search"
 ] as const;
 export type PromptCategory = typeof promptCategories[number];
 
@@ -201,7 +202,8 @@ export function PopupApp() {
     procedurePrompts: [] as Prompt[],
     inputSample: [] as Prompt[],
     outputSample: [] as Prompt[],
-    builderPrompts: [] as Prompt[]
+    builderPrompts: [] as Prompt[],
+    search: [] as Prompt[]
   });
 
   const inputLabels = ["mainPrompt"] as const;
@@ -458,6 +460,14 @@ export function PopupApp() {
         debugger;
         handleEditSavedPrompt(prompt);
         return;
+      } else if (method === "xfer-testing-a") {
+        addToTesting(prompt, "a");
+        return;
+      } else if (method === "xfer-testing-b") {
+        addToTesting(prompt, "b");
+        return;
+      } else if (method === "copy") {
+
       }
     };
 
@@ -522,6 +532,15 @@ export function PopupApp() {
       }
     }
 
+    const addToTesting = (prompt: Prompt, side: "a" | "b") => {
+      const newPrompt = structuredClone(prompt);
+      if (side === "a") {
+        handleSetAPrompt([...aPrompt, newPrompt]);
+      } else {
+        handleSetBPrompt([...bPrompt, newPrompt]);
+      }
+    }
+
     const handleSetSearchTerm = () =>(e: React.ChangeEvent<HTMLInputElement>) => {
       let searchTerm = e.target.value;
       console.log(searchTerm);
@@ -580,42 +599,47 @@ export function PopupApp() {
     <div className="container">
       <div className="column">
         <TitleHeader/>
-        {/* new prompt */}
-        <label htmlFor="prompt-input-main">
-          New Prompt
-        </label>
-        <div className="row">
-          <textarea
-            id="prompt-input-main"
-            className="mp-text-input"
-            placeholder="Enter prompt..."
-            value={inputs.mainPrompt}
-            onChange={handleSetInput("mainPrompt")}
-          />
-          <button
-            className="button"
-            onClick={handleCapturePrompt("mainPrompt", categorySelectionMemo)}
-          >
-            Save Prompt
-          </button>
-        </div>
-
-        {/* prompt category buttons */}
-        <div className="flex-wrap-container">
-          {promptCategories.map((category) => (
+        <div className="feature-container prompt-input">
+          {/* new prompt */}
+          <label htmlFor="prompt-input-main">
+            New Prompt
+          </label>
+          <div className="row">
+            <textarea
+              id="prompt-input-main"
+              className="mp-text-input"
+              placeholder="Enter prompt..."
+              value={inputs.mainPrompt}
+              onChange={handleSetInput("mainPrompt")}
+            />
             <button
-              key={category}
-              className={category == categorySelection ? "button selected" : "button"}
-              onClick={handleSetCategorySelection(category)}
+              className="button"
+              onClick={handleCapturePrompt("mainPrompt", categorySelectionMemo)}
             >
-              <div>
-                {category}
-              </div>
+              Save Prompt
             </button>
-          ))}
-        </div>
+          </div>
 
-        <div className="search-container">
+          {/* prompt category buttons */}
+          <div className="flex-wrap-container">
+            {promptCategories.map((category) => {
+              if (category === "search") return null;
+              return (
+                <button
+                  key={category}
+                  className={category == categorySelection ? "button selected" : "button"}
+                  onClick={handleSetCategorySelection(category)}
+                >
+                  <div>
+                    {category}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        {/* prompt search */}
+        <div className="feature-container prompt-search">
           {
             !searchFieldOpen &&
             <button className="button" onClick={handleOpenSearchField} >
@@ -642,8 +666,8 @@ export function PopupApp() {
             </>
           }
         </div>
-        <div className="library-container">
-          {/* prompt library - selected category */}
+        {/* prompt library - selected category */}
+        <div className="feature-container prompt-library">
           <PromptLibraryDisplay
             prompts={savedPrompts[categorySelectionMemo]}
             savedPrompts={savedPrompts}
@@ -656,45 +680,48 @@ export function PopupApp() {
         </div>
       </div>
       <div className="column">
-        <div className="builder-container">
+        <div className="feature-container prompt-builder">
           {/* prompt builder */}
-          {
-            mainPromptBuilderList.length > 0 &&
             <div className="builder-display prompt-list-container">
               <div className="column">
                 <div className="label">Prompt Builder</div>
-                <PromptBuilderList
-                  prompts={mainPromptBuilderList}
-                  setPrompts={setMainPromptBuilderList}
-                  handlePromptBuilderPromptClick={handleMainPromptBuilderAction}
-                  idStr={"pb-main"}
-                />
+                {
+                  mainPromptBuilderList.length > 0 &&
+                  <PromptBuilderList
+                    prompts={mainPromptBuilderList}
+                    setPrompts={setMainPromptBuilderList}
+                    handlePromptBuilderPromptClick={handleMainPromptBuilderAction}
+                    idStr={"pb-main"}
+                  />
+                }
                 <div>
                   <button
                     className="button"
                     onClick={handleCopyMainPromptBuilderList()}
+                    disabled={mainPromptBuilderList.length === 0}
                   >
                     Copy Prompt Builder
                   </button>
                   <button
                     className="button"
                     onClick={copyToTesting(mainPromptBuilderList, "a")}
+                    disabled={mainPromptBuilderList.length === 0}
                   >
                     Copy to A Testing
                   </button>
                   <button
                     className="button"
                     onClick={copyToTesting(mainPromptBuilderList, "b")}
+                    disabled={mainPromptBuilderList.length === 0}
                   >
                     Copy to B Testing
                   </button>
                 </div>
               </div>
             </div>
-          }
         </div>
         { /* prompt testing */}
-        <div className="prompt-testing-container">
+        <div className="feature-container prompt-testing">
           <div className="column">
             <div className="label">Prompt Testing</div>
             <PromptTesting

@@ -55,6 +55,13 @@ export const PromptLibraryDisplay = ({
       handleSetTempPrompt({} as Prompt);
     }
 
+  const handleCopyToTesting = (prompt: Prompt, testContainer: "a" | "b") =>
+    (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
+      e.preventDefault();
+      const action = `xfer-testing-${testContainer}` as SavedPromptRowMethods;
+      handlePromptAction(action, prompt);
+    }
+
   return (
     <div className="column library-display prompt-list-container">
       <div className="pl-icon"
@@ -110,13 +117,28 @@ export const PromptLibraryDisplay = ({
                     </button>
                   </>
                 }
-                {!prompt.editing &&
-                  <button
-                    className="button"
-                    onClick={handleEditButtonClick(prompt)}
-                  >
-                    Edit
-                  </button>
+                {
+                  !prompt.editing &&
+                  <>
+                    <button
+                      className="button"
+                      onClick={handleCopyToTesting(prompt, "a")}
+                    >
+                      A
+                    </button>
+                    <button
+                      className="button"
+                      onClick={handleCopyToTesting(prompt, "b")}
+                    >
+                      B
+                    </button>
+                    <button
+                      className="button"
+                      onClick={handleEditButtonClick(prompt)}
+                      >
+                      Edit
+                    </button>
+                  </>
                 }
                 <button
                   className="button"

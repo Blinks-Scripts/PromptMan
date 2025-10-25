@@ -4,6 +4,7 @@
   --color-primary-transition-color: #368f95;
   --color-primary-gradient: linear-gradient(90deg, var(--color-primary), var(--color-primary-transition-color));
   --color-secondary: #368f95;
+  --color-secondary-opacity: rgba(54, 143, 149, 0.5);
   --color-secondary-foreground: #ffffff;
   --color-secondary-transition-color: #7f95c0;
   --color-secondary-gradient: linear-gradient(90deg, var(--color-secondary), var(--color-secondary-transition-color));
@@ -209,6 +210,8 @@ body, main {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
+  background: var(--color-secondary-opacity);
+  border-block: 1px dashed rgba(255, 255, 255, 0.3);
   font-size: large;
   width: 100%;
   gap: 8px;
@@ -265,4 +268,40 @@ body, main {
 }
 .content {
   padding: 12px;
+}
+
+.feature-container {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-secondary);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin: 0.5rem;
+}
+.feature-display {
+  border-radius: 0.25rem;
+  box-sizing: border-box;
+  padding: 1rem;
+  background-color: var(--color-secondary-opacity);
+}
+
+.feature-container.prompt-testing{
+}
+.prompt-testing-display {
+}
+.feature-container.prompt-builder {
+}
+.builder-display {
+}
+.feature-container.prompt-library {
+}
+.library-display {
+}
+.feature-container.prompt-search {
+}
+.search-display {
+}
+.prompt-list-container {
+}
+.prompt-list-display {
 }

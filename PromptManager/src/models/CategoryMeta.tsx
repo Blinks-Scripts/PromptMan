@@ -91,5 +91,12 @@ export const CategoryMeta: {
     color: "--var(--color-primary)",
     icon: "🏗️",
     iconColor: "--var(--color-secondary)",
+  },
+  search: {
+    label: "Search",
+    info: "Search for prompts",
+    color: "--var(--color-primary)",
+    icon: "🔍",
+    iconColor: "--var(--color-secondary)",
   }
 } as const;

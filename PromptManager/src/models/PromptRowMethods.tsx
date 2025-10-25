@@ -9,5 +9,8 @@ const savedPromptRowMethods =[
   "save",
   "edit",
   "delete",
+  "xfer-testing-a",
+  "xfer-testing-b",
+  "copy"
 ] as const;
 export type SavedPromptRowMethods = typeof savedPromptRowMethods[number];
