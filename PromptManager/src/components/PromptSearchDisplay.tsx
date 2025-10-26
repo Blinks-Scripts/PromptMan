@@ -86,7 +86,7 @@ export const PromptSearchDisplay = ({
                   width: "100%",
                 }}
               >
-                <div style={{ fontWeight: "bold", fontSize: "1.2rem" }} className="label">{prompt.title}</div>
+                <div style={{ fontWeight: "bold", fontSize: "1.2rem" }} className="pl-label">{prompt.title}</div>
                 <ConditionalDisplayEditorUnmanaged
                   prompt={prompt}
                   tempPrompt={tempPrompt}

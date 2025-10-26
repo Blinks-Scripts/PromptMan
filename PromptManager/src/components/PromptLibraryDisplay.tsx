@@ -36,7 +36,6 @@ export const PromptLibraryDisplay = ({
     (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
       e.preventDefault();
       console.log("prompt: ", prompt);
-      debugger;
       handlePromptAction("edit", prompt);
       handleSetTempPrompt(prompt);
     }
@@ -65,9 +64,10 @@ export const PromptLibraryDisplay = ({
   return (
     <div className="feature-container prompt-library">
       <div className="column library-display prompt-list-container">
-        <div className="pl-icon"
-        style={{fontSize: "2rem"}}>{CategoryMeta[categorySelection].icon}</div>
-        <div className="pl-label">{CategoryMeta[categorySelection].label}</div>
+        <div className="row">
+          <div className="pl-icon" style={{fontSize: "2rem"}}>{CategoryMeta[categorySelection].icon}</div>
+          <div className="pl-label">{CategoryMeta[categorySelection].label}</div>
+        </div>
         <div
           style={{
             display: "flex",
@@ -93,66 +93,72 @@ export const PromptLibraryDisplay = ({
                     width: "100%",
                   }}
                 >
-                  <div style={{ fontWeight: "bold", fontSize: "1.2rem" }} className="label">{prompt.title}</div>
-                  <ConditionalDisplayEditorUnmanaged
-                    prompt={prompt}
-                    tempPrompt={tempPrompt}
-                    setTempPrompt={handleSetTempPrompt}
-                    toggleOpen={handleToggleOpenPrompt}
-                  />
-                </div>
-                <div className="pl-row-buttons-container">
-                  {prompt.editing &&
-                    <>
-                      <button
-                        className="button"
-                        onClick={handleCancelButtonClick(prompt)}
+                  <div className="row">
+                    <div style={{ fontWeight: "bold", fontSize: "1.2rem" }} className="pl-label">
+                      {prompt.title}
+                    </div>
+                    {
+                      !prompt.editing &&
+                      <div style={{display: "flex", width: "100%", justifyContent: "flex-end" }}>
+                        <button
+                          className="button"
+                          onClick={handleCopyToTesting(prompt, "a")}
                         >
-                        Cancel
-                      </button>
-                      <button
-                        className="button"
-                        onClick={handleSaveButtonClick()}
+                          A
+                        </button>
+                        <button
+                          className="button"
+                          onClick={handleCopyToTesting(prompt, "b")}
                         >
-                        Save
-                      </button>
-                    </>
-                  }
-                  {
-                    !prompt.editing &&
-                    <>
-                      <button
-                        className="button"
-                        onClick={handleCopyToTesting(prompt, "a")}
-                      >
-                        A
-                      </button>
-                      <button
-                        className="button"
-                        onClick={handleCopyToTesting(prompt, "b")}
-                      >
-                        B
-                      </button>
-                      <button
-                        className="button"
-                        onClick={handleEditButtonClick(prompt)}
+                          B
+                        </button>
+                        <button
+                          className="button"
+                          onClick={handleEditButtonClick(prompt)}
+                          >
+                          Edit
+                        </button>
+                        <button
+                          className="button"
+                          onClick={handleAddPromptToBuilder(prompt)}
                         >
-                        Edit
-                      </button>
-                    </>
-                  }
-                  <button
-                    className="button"
-                    onClick={handleAddPromptToBuilder(prompt)}
-                  >
-                    Add to Builder
-                  </button>
-                  <button
-                    className="button"
-                    onClick={handleDeleteSavedPrompt(prompt)}
-                  >
-                    Delete
-                  </button>
+                          Add to Builder
+                        </button>
+                      </div>
+                    }
+                  </div>
+                  <div className="row">
+                    <ConditionalDisplayEditorUnmanaged
+                      prompt={prompt}
+                      tempPrompt={tempPrompt}
+                      setTempPrompt={handleSetTempPrompt}
+                      toggleOpen={handleToggleOpenPrompt}
+                    />
+                    <div className="pl-row-buttons-container">
+                      {prompt.editing &&
+                        <>
+                          <button
+                            className="button"
+                            onClick={handleCancelButtonClick(prompt)}
+                            >
+                            Cancel
+                          </button>
+                          <button
+                            className="button"
+                            onClick={handleSaveButtonClick()}
+                            >
+                            Save
+                          </button>
+                          <button
+                            className="button"
+                            onClick={handleDeleteSavedPrompt(prompt)}
+                          >
+                            Delete
+                          </button>
+                        </>
+                      }
+                    </div>
+                  </div>
                 </div>
               </div>
             ))}

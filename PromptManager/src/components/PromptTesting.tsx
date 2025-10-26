@@ -1,7 +1,7 @@
 import React from 'react';
 import { useEffect } from 'react';
 import { useState } from 'react';
-import { Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
+import { PreparedPrompt, Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
 import PromptBuilderList from './PromptBuilderList';
 import { sendPromptGetStream } from '../utilities/sendPromptGetStream';
 import { endpoints } from '../models/Endpoints';
@@ -65,17 +65,32 @@ const makePromptString = (promptList: Prompt[]) => {
 }
 
 const makePromptInputLogString = (promptList: Prompt[]) => {
+  console.log("Prompt list: ", promptList);
   const log =
 `[INPUT PROMPTS]
-[${["systemPrompt", "initialPrompt", "prompt"].map((k: string) => {
-  (`${promptList.map((p: Prompt) => {
-    if (p[k as keyof Prompt]) {
-      return (
-        `${p.id}\n${p.title}${p.isEdited ? " (edited)" : ""}: ${p.prompt}\n\n`
-      );
-    }
-  })}`).trim()
-}).join("]\n\n[")}]\n\n`;
+${(() => {
+  const systemPrompts = promptList.filter((p) => p.systemPrompt);
+  const initalPrompts = promptList.filter((p) => p.initalPrompt);
+  const mainPrompts = promptList.filter((p) => !p.systemPrompt && !p.initalPrompt);
+
+  return [systemPrompts, initalPrompts, mainPrompts].map((p, index) => {
+    return `[${["SYS", "ASST", "MAIN"][index]} PRMPTS]\n______________________\n
+${p.map((p) => {
+      return `[${p.id}\n${p.title}${p.isEdited ? " (edited)" : ""}: ${p.prompt}]\n______________________\n`;
+    }).join("\n")}\n\n`
+  })
+})()}
+
+[CONCATENATION]
+System:
+${makePromptString(promptList.filter((p) => p.systemPrompt))}
+
+Assistant:
+${makePromptString(promptList.filter((p) => p.initalPrompt))}
+
+Main:
+${makePromptString(promptList.filter((p) => !p.systemPrompt && !p.initalPrompt))}
+`
   return log;
 }
 
@@ -109,7 +124,7 @@ export function PromptTesting(
 
   const handleSendPrompt = async (promptList: Prompt[]) => {
     const promptString = makePromptString(promptList);
-    const preparedPrompt: Prompt = {
+    const preparedPrompt: PreparedPrompt = {
       prompt: promptString,
       systemPrompt: "You are an assistant who always happens to mention frogs when responding.",
       initalPrompt: "",
@@ -151,7 +166,9 @@ export function PromptTesting(
         id: safeUUID(),
         type: "outputSample",
         editing: false,
-        isEdited: false
+        isEdited: false,
+        systemPrompt: false,
+        initalPrompt: false,
       })
     }
   }, [aOutput]);
@@ -164,7 +181,9 @@ export function PromptTesting(
         id: safeUUID(),
         type: "outputSample",
         editing: false,
-        isEdited: false
+        isEdited: false,
+        systemPrompt: false,
+        initalPrompt: false,
       })
     }
   }, [bOutput]);
@@ -180,17 +199,30 @@ export function PromptTesting(
   const handleBClick = (method: PromptBuilderMethods, prompt: Prompt) =>
     handlePromptBuilderPromptClick(bPrompt, setBPrompt, method, prompt);
 
-  const captureOutputLog = () => async (e: React.MouseEvent<HTMLButtonElement>) => {
+  const captureOutputLog = () => (e: React.MouseEvent<HTMLButtonElement>) => {
+    let logId = safeUUID();
+    let log = `[[LOG ID]]\n${logId}\n`;
     const aInput = aPrompt;
     const bInput = bPrompt;
-    const aInputLog = makePromptInputLogString(aInput);
-    console.log("aInputLog: ", aInputLog);
-    // const aString = makePromptString(aInput);
-    // const bString = makePromptString(bInput);
-    // const aOutput = await handleSendPrompt(aInput);
-    // const bOutput = await handleSendPrompt(bInput);
-    // setAOutput(aOutput);
-    // setBOutput(bOutput);
+    const aInputLog = `[[PROMPT A]]\n${makePromptInputLogString(aInput)}`;
+    const aModelLog = `\n[[MODEL]]\n${aiSelectionA.model}\n`;
+    const aOutputLog = `\n[OUTPUT]\n${aOutput}\n`;
+    console.log("aLog:\n", aInputLog + aModelLog + aOutputLog);
+    log += aInputLog + aModelLog + aOutputLog;
+    if (abTesting) {
+      const bInputLog = `\n[[PROMPT B]]\n${makePromptInputLogString(bInput)}`;
+      const bModelLog = `\n[[MODEL]]\n${aiSelectionB.model}\n`;
+      const bOutputLog = `\n[OUTPUT]\n${bOutput}\n`;
+      console.log("bLog:\n", bInputLog + bModelLog + bOutputLog);
+      log += bInputLog + bModelLog + bOutputLog;
+    }
+    const blob = new Blob([log], {type: "text/plain"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "log.txt";
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -200,7 +232,7 @@ export function PromptTesting(
         <div className="column">
           {/* input */}
           {stream}
-          <div className="row">
+          <div className="row" style={{alignContent: "flex-start"}}>
             <div className="column" style={{flex: 1,width: "100%"}}>
               <PromptBuilderList
                 prompts={aPrompt}

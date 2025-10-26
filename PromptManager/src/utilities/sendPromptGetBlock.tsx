@@ -1,4 +1,4 @@
-import { Prompt } from '../popup/PopupApp';
+import { PreparedPrompt, Prompt } from '../popup/PopupApp';
 
 
 /**
@@ -10,7 +10,7 @@ import { Prompt } from '../popup/PopupApp';
  * @param endpoint
  * @param streamSetter
  */
-export const sendPromptGetBlock = async (prompt: Prompt, model: string, endpoint: any) => {
+export const sendPromptGetBlock = async (prompt: PreparedPrompt, model: string, endpoint: any) => {
     // must pass 'null' to bypass a default prompt
     const systemPrompt = prompt.systemPrompt
       ? prompt.systemPrompt

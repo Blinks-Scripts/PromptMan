@@ -28,6 +28,7 @@ import { PromptBuilder } from "../components/PromptBuilder";
 import { CSVImporter } from "../components/FileImport";
 import crypto from "crypto";
 import { safeUUID } from "../utilities/safeUUID";
+import { search } from "webextension-polyfill";
 
 export const promptCategories =[
   "basicPrompts",
@@ -46,10 +47,34 @@ export const promptCategories =[
 ] as const;
 export type PromptCategory = typeof promptCategories[number];
 
+
+const promptKeys = [
+  "prompt",
+  "systemPrompt",
+  "initalPrompt",
+  "title",
+  "id",
+  "type",
+  "editing",
+  "isEdited"
+] as const;
+export type PromptKey = typeof promptKeys[number];
+
 export type Prompt = {
   prompt: string,
-  systemPrompt?: string | null,
-  initalPrompt?: string | null,
+  systemPrompt: boolean,
+  initalPrompt: boolean,
+  title: string,
+  id: string,
+  type: PromptCategory,
+  editing: boolean,
+  isEdited: boolean,
+}
+
+export type PreparedPrompt = {
+  prompt: string,
+  systemPrompt: string | null,
+  initalPrompt: string | null,
   title: string,
   id: string,
   type: PromptCategory,
@@ -360,7 +385,9 @@ export function PopupApp() {
       id: safeUUID(),
       type: promptStoreKey,
       editing: false,
-      isEdited: false
+      isEdited: false,
+      systemPrompt: false,
+      initalPrompt: false,
     };
     handleSavePrompt(newPrompt);
     clearInput(inputKey);
@@ -490,7 +517,6 @@ export function PopupApp() {
         return;
       } else if (method === "edit") {
         // edit prompt
-        debugger;
         handleEditSavedPrompt(prompt);
         return;
       } else if (method === "xfer-testing-a") {
@@ -702,15 +728,18 @@ export function PopupApp() {
         </div>
 
         {/* prompt library - selected category */}
-        <PromptLibraryDisplay
-          prompts={savedPrompts[categorySelectionMemo]}
-          savedPrompts={savedPrompts}
-          categorySelection={categorySelectionMemo}
-          handleAddPromptToBuilder={handleAddPromptToBuilder}
-          handleEditSavedPrompt={handleSavedPromptAction}
-          handleDeleteSavedPrompt={handleDeleteSavedPrompt}
-          handlePromptAction={handleSavedPromptAction}
-        />
+        {
+          !searchFieldOpen &&
+          <PromptLibraryDisplay
+            prompts={savedPrompts[categorySelectionMemo]}
+            savedPrompts={savedPrompts}
+            categorySelection={categorySelectionMemo}
+            handleAddPromptToBuilder={handleAddPromptToBuilder}
+            handleEditSavedPrompt={handleSavedPromptAction}
+            handleDeleteSavedPrompt={handleDeleteSavedPrompt}
+            handlePromptAction={handleSavedPromptAction}
+          />
+        }
       </div>
 
       {/* Right Side */}

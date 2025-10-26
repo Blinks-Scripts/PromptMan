@@ -24,11 +24,11 @@ export const CSVImporter = ({data, handleSetData}: {data: any, handleSetData: (d
         accept=".csv"
         onChange={handleFileChange}
       />
-      {data.length > 0 && (
+      {/* {data.length > 0 && (
         <pre className="mt-4 bg-gray-100 p-2 rounded text-xs">
           {JSON.stringify(data, null, 2)}
         </pre>
-      )}
+      )} */}
     </div>
   );
 };

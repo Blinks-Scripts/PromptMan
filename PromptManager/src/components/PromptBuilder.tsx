@@ -18,7 +18,7 @@ export const PromptBuilder = ({prompts, setPrompts, handlePromptAction}: {prompt
               idStr={"pb-main"}
             />
           }
-          <div>
+          <div className="row" style={{padding: "0.5rem"}}>
             <button
               className="button"
               onClick={handlePromptAction("copy")}
