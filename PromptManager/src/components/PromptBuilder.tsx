@@ -7,8 +7,8 @@ export const PromptBuilder = ({prompts, setPrompts, handlePromptAction}: {prompt
   return (
     <div className="feature-container prompt-builder">
       <div className="builder-display prompt-list-container">
+        <div className="pb-label">Prompt Builder</div>
         <div className="column">
-          <div className="label">Prompt Builder</div>
           {
             prompts.length > 0 &&
             <PromptBuilderList

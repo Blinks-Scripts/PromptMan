@@ -34,7 +34,6 @@ export const PromptSearchDisplay = ({
     (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
       e.preventDefault();
       console.log("prompt: ", prompt);
-      debugger;
       handlePromptAction("edit", prompt);
       handleSetTempPrompt(prompt);
     }

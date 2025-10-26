@@ -4,6 +4,7 @@ import { CategoryMeta } from "../models/CategoryMeta";
 import type { SavedPromptRowMethods } from "../models/PromptRowMethods";
 import { ConditionalDisplayEditor, ConditionalDisplayEditorUnmanaged } from "./ConditionalDisplayEditor";
 export const PromptLibraryDisplay = ({
+  children,
   prompts,
   savedPrompts,
   categorySelection,
@@ -12,6 +13,7 @@ export const PromptLibraryDisplay = ({
   handleDeleteSavedPrompt,
   handlePromptAction,
 }: {
+  children: React.ReactNode
   prompts: Prompt[],
   savedPrompts: { [K in PromptCategory]: Prompt[] },
   categorySelection: PromptCategory,
@@ -63,6 +65,7 @@ export const PromptLibraryDisplay = ({
 
   return (
     <div className="feature-container prompt-library">
+      {children}
       <div className="column library-display prompt-list-container">
         <div className="row">
           <div className="pl-icon" style={{fontSize: "2rem"}}>{CategoryMeta[categorySelection].icon}</div>
@@ -102,27 +105,27 @@ export const PromptLibraryDisplay = ({
                       <div style={{display: "flex", width: "100%", justifyContent: "flex-end" }}>
                         <button
                           className="button"
+                          onClick={handleAddPromptToBuilder(prompt)}
+                        >
+                          + Builder
+                        </button>
+                        <button
+                          className="button"
                           onClick={handleCopyToTesting(prompt, "a")}
                         >
-                          A
+                          + A
                         </button>
                         <button
                           className="button"
                           onClick={handleCopyToTesting(prompt, "b")}
                         >
-                          B
+                          + B
                         </button>
                         <button
                           className="button"
                           onClick={handleEditButtonClick(prompt)}
                           >
                           Edit
-                        </button>
-                        <button
-                          className="button"
-                          onClick={handleAddPromptToBuilder(prompt)}
-                        >
-                          Add to Builder
                         </button>
                       </div>
                     }

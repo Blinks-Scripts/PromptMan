@@ -18,6 +18,14 @@
   --radius: 8px;
 }
 
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 98vh;
+  min-width: 88vw;
+  box-sizing: border-box;
+}
+
 html {
   scroll-behavior: smooth;
   /* Reduce harsh motion blur and tearing during scroll */
@@ -64,7 +72,8 @@ body, main {
   flex: 1;
   flex-direction: row;
   padding: 12px;
-  width: 1200px;
+  width: 100%;
+  height: 100%;
   box-sizing: border-box;
 }
 
@@ -230,6 +239,18 @@ body, main {
   resize: vertical;
 }
 
+.pb-label {
+  padding: 0rem;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pt-label {
+  padding: 0rem;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .row {
   display: flex;
   gap: 8px;
@@ -296,6 +317,7 @@ body, main {
 .builder-display {
 }
 .feature-container.prompt-library {
+  height: 100%;
 }
 .library-display {
 }

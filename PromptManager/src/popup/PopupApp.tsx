@@ -29,6 +29,7 @@ import { CSVImporter } from "../components/FileImport";
 import crypto from "crypto";
 import { safeUUID } from "../utilities/safeUUID";
 import { search } from "webextension-polyfill";
+import { CSVExporter } from "../components/FileExport";
 
 export const promptCategories =[
   "basicPrompts",
@@ -231,11 +232,14 @@ export function PopupApp() {
           prompt: item.prompt,
           id: safeUUID(),
           type: item.type,
+          systemPrompt: false,
+          initalPrompt: false,
           editing: false,
           isEdited: false
         }
         handlePatchSavedPrompts({[item.type as PromptCategory]: [...savedPrompts[item.type as PromptCategory], newPrompt]});
       })
+      setFileData([]);
     }
   }, [fileData]);
 
@@ -256,6 +260,13 @@ export function PopupApp() {
   });
 
   const inputLabels = ["mainPrompt"] as const;
+  const [inputCategorySelection, setInputCategorySelection] = React.useState<PromptCategory>("basicPrompts");
+  const handleSetInputCategorySelection = () => (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const category = e.target.value as PromptCategory;
+    console.log("category: ", category);
+    setInputCategorySelection(category);
+  }
+
   const [inputs, setInputs] = React.useState({
     mainPrompt: ""
   } as Record<typeof inputLabels[number], string>);
@@ -322,6 +333,9 @@ export function PopupApp() {
   };
 
   const handlePatchSavedPrompts = (patch: Partial<typeof savedPrompts>) => {
+    console.log("incoming patch: ", patch);
+    // remove any prompts with the same id already in the object
+    console.log("new saved prompts: ", { ...savedPrompts, ...patch });
     setSavedPrompts((prev) => ({ ...prev, ...patch }));
   };
 
@@ -445,18 +459,15 @@ export function PopupApp() {
 
   const handleEditSavedPrompt = (prompt: Prompt) => {
     console.log("handleEditSavedPrompt");
-    setCategorySelectionEnabled(false);
     // unset other prompts in edit mode
-    const newList = Array.from(savedPrompts[categorySelection]);
+    let newList = Array.from(savedPrompts[categorySelectionMemo]);
     newList.forEach((p) => p.editing = false);
     console.log("prompt: ", prompt);
     console.log("newList: ", newList);
     // set prompt to edit mode
     const index = newList.findIndex((p) => p.id === prompt.id);
     newList[index].editing = true;
-    console.log("prompt.editing should be true", newList[index].editing);
-    const patch = {[categorySelection]: newList};
-    handlePatchSavedPrompts(patch);
+    handlePatchSavedPrompts({[categorySelectionMemo]: newList});
   }
 
   const handleUpdateSavedPrompt = (prompt: Prompt) => {
@@ -517,6 +528,7 @@ export function PopupApp() {
         return;
       } else if (method === "edit") {
         // edit prompt
+        console.log("edit prompt: ", prompt);
         handleEditSavedPrompt(prompt);
         return;
       } else if (method === "xfer-testing-a") {
@@ -656,7 +668,6 @@ export function PopupApp() {
   return (
     <div className="container">
       <div className="column">
-        <CSVImporter {...{data: fileData, handleSetData: handleSetFileData}}/>
         <TitleHeader/>
         <div className="feature-container prompt-input">
           {/* new prompt */}
@@ -671,30 +682,30 @@ export function PopupApp() {
               value={inputs.mainPrompt}
               onChange={handleSetInput("mainPrompt")}
             />
-            <button
-              className="button"
-              onClick={handleCapturePrompt("mainPrompt", categorySelectionMemo)}
-            >
-              Save Prompt
-            </button>
-          </div>
-
-          {/* prompt category buttons */}
-          <div className="flex-wrap-container">
-            {promptCategories.map((category) => {
-              if (category === "search") return null;
-              return (
-                <button
-                  key={category}
-                  className={category == categorySelection ? "button selected" : "button"}
-                  onClick={handleSetCategorySelection(category)}
-                >
-                  <div>
-                    {category}
-                  </div>
-                </button>
-              );
-            })}
+            <div className="column" style={{ width: "min-content",alignItems: "flex-end" }}>
+              <button
+                className="button"
+                onClick={handleCapturePrompt("mainPrompt", inputCategorySelection)}
+              >
+                Save Prompt
+              </button>
+              <label htmlFor="prompt-input-category">
+                Category
+              </label>
+              <select
+                id="prompt-input-category"
+                value={inputCategorySelection}
+                onChange={handleSetInputCategorySelection()}
+              >
+                {promptCategories.map((category) => {
+                  return (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
           </div>
         </div>
 
@@ -738,7 +749,29 @@ export function PopupApp() {
             handleEditSavedPrompt={handleSavedPromptAction}
             handleDeleteSavedPrompt={handleDeleteSavedPrompt}
             handlePromptAction={handleSavedPromptAction}
-          />
+          >
+            <div className="row" style={{justifyContent: "space-evenly"}}>
+              <CSVImporter {...{data: fileData, handleSetData: handleSetFileData}}/>
+              <CSVExporter {...{data: savedPrompts}}/>
+            </div>
+            {/* prompt category buttons */}
+            <div className="flex-wrap-container">
+              {promptCategories.map((category) => {
+                if (category === "search") return null;
+                return (
+                  <button
+                    key={category}
+                    className={category == categorySelection ? "button selected" : "button"}
+                    onClick={handleSetCategorySelection(category)}
+                  >
+                    <div>
+                      {category}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </PromptLibraryDisplay>
         }
       </div>
 
