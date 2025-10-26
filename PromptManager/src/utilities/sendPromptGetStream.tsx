@@ -1,6 +1,6 @@
 import React from 'react';
 import { AIProvider } from "../components/PromptTesting";
-import { Prompt } from '../popup/PopupApp';
+import { PreparedPrompt, Prompt } from '../popup/PopupApp';
 
 /**
  * 🧠 TL;DR
@@ -11,7 +11,7 @@ import { Prompt } from '../popup/PopupApp';
  * @param endpoint
  * @param streamSetter
  */
-export const sendPromptGetStream = (prompt: Prompt, endpoint: any, streamSetter: (...args: any) => void) => {
+export const sendPromptGetStream = (prompt: PreparedPrompt, endpoint: any, streamSetter: (...args: any) => void) => {
   (async () => {
 
     // must pass 'null' to bypass a default prompt
@@ -22,9 +22,9 @@ export const sendPromptGetStream = (prompt: Prompt, endpoint: any, streamSetter:
         : "You are a helpful assistant.";
 
     // must pass 'null' to bypass a default prompt
-    const initalPrompt = prompt.initalPrompt
-      ? prompt.initalPrompt
-      : prompt.initalPrompt === null
+    const initialPrompt = prompt.assistantPrompt
+      ? prompt.assistantPrompt
+      : prompt.assistantPrompt === null
         ? ""
         : "I am a helpful assistant.";
 
@@ -32,7 +32,7 @@ export const sendPromptGetStream = (prompt: Prompt, endpoint: any, streamSetter:
       model: "qwen2.5-14b-instruct",
       messages: [
         { role: "system",     content: systemPrompt },
-        { role: "assistant",  content: initalPrompt },
+        { role: "assistant",  content: initialPrompt },
         { role: "user",       content: prompt       }
       ],
       temperature: 0.7,

@@ -61,7 +61,14 @@ export const AISelection = ({aiModels, aiSelection, setAiSelection}: {aiModels: 
 }
 
 const makePromptString = (promptList: Prompt[]) => {
-  return promptList.map((p) => p.prompt).join("\n\n").trim();
+  const sysPrompts = promptList.filter((p) => p.role == "system").map((p) => p.prompt).join("\n\n").trim();
+  const asstPrompts = promptList.filter((p) => p.role == "assistant").map((p) => p.prompt).join("\n\n").trim();
+  const mainPrompts = promptList.filter((p) => p.role == "user").map((p) => p.prompt).join("\n\n").trim();
+  return {
+    systemPrompt: sysPrompts,
+    assistantPrompt: asstPrompts,
+    userPrompt: mainPrompts
+  }
 }
 
 const makePromptInputLogString = (promptList: Prompt[]) => {
@@ -69,11 +76,13 @@ const makePromptInputLogString = (promptList: Prompt[]) => {
   const log =
 `[INPUT PROMPTS]
 ${(() => {
-  const systemPrompts = promptList.filter((p) => p.systemPrompt);
-  const initalPrompts = promptList.filter((p) => p.initalPrompt);
-  const mainPrompts = promptList.filter((p) => !p.systemPrompt && !p.initalPrompt);
-
-  return [systemPrompts, initalPrompts, mainPrompts].map((p, index) => {
+  const systemPrompts = promptList.filter((p) => p.role == "system");
+  const assistantPrompts = promptList.filter((p) => p.role == "assistant");
+  const mainPrompts = promptList.filter((p) => p.role == "user");
+  console.log("System prompts: ", systemPrompts);
+  console.log("Inital prompts: ", assistantPrompts);
+  console.log("Main prompts: ", mainPrompts);
+  return [systemPrompts, assistantPrompts, mainPrompts].map((p, index) => {
     return `[${["SYS", "ASST", "MAIN"][index]} PRMPTS]\n______________________\n
 ${p.map((p) => {
       return `[${p.id}\n${p.title}${p.isEdited ? " (edited)" : ""}: ${p.prompt}]\n______________________\n`;
@@ -82,14 +91,13 @@ ${p.map((p) => {
 })()}
 
 [CONCATENATION]
-System:
-${makePromptString(promptList.filter((p) => p.systemPrompt))}
-
-Assistant:
-${makePromptString(promptList.filter((p) => p.initalPrompt))}
-
-Main:
-${makePromptString(promptList.filter((p) => !p.systemPrompt && !p.initalPrompt))}
+${(() => {
+  const concatenations = makePromptString(promptList)
+  const systemCat = `System:\n${concatenations.systemPrompt}`;
+  const assistantCat = `Assistant:\n${concatenations.assistantPrompt}`;
+  const mainCat = `Main:\n${concatenations.userPrompt}`;
+  return [systemCat, assistantCat, mainCat].join("\n\n");
+})()}
 `
   return log;
 }
@@ -123,11 +131,11 @@ export function PromptTesting(
 
 
   const handleSendPrompt = async (promptList: Prompt[]) => {
-    const promptString = makePromptString(promptList);
+    const {userPrompt, systemPrompt, assistantPrompt} = makePromptString(promptList);
     const preparedPrompt: PreparedPrompt = {
-      prompt: promptString,
-      systemPrompt: "You are an assistant who always happens to mention frogs when responding.",
-      initalPrompt: "",
+      prompt: userPrompt,
+      systemPrompt,
+      assistantPrompt,
       title: "Input",
       id: safeUUID(),
       type: "inputSample",
@@ -167,8 +175,7 @@ export function PromptTesting(
         type: "outputSample",
         editing: false,
         isEdited: false,
-        systemPrompt: false,
-        initalPrompt: false,
+        role: "assistant",
       })
     }
   }, [aOutput]);
@@ -182,8 +189,7 @@ export function PromptTesting(
         type: "outputSample",
         editing: false,
         isEdited: false,
-        systemPrompt: false,
-        initalPrompt: false,
+        role: "assistant",
       })
     }
   }, [bOutput]);

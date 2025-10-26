@@ -19,9 +19,9 @@ export const sendPromptGetBlock = async (prompt: PreparedPrompt, model: string, 
         : "You are a helpful assistant.";
 
     // must pass 'null' to bypass a default prompt
-    const initalPrompt = prompt.initalPrompt
-      ? prompt.initalPrompt
-      : prompt.initalPrompt === null
+    const initialPrompt = prompt.assistantPrompt
+      ? prompt.assistantPrompt
+      : prompt.assistantPrompt === null
         ? ""
         : "I am a helpful assistant.";
 
@@ -29,7 +29,7 @@ export const sendPromptGetBlock = async (prompt: PreparedPrompt, model: string, 
       model,
       messages: [
         { role: "system",     content: systemPrompt },
-        { role: "assistant",  content: initalPrompt },
+        { role: "assistant",  content: initialPrompt },
         { role: "user",       content: prompt.prompt}
       ],
       temperature: 0.7,

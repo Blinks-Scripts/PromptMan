@@ -51,8 +51,7 @@ export type PromptCategory = typeof promptCategories[number];
 
 const promptKeys = [
   "prompt",
-  "systemPrompt",
-  "initalPrompt",
+  "role",
   "title",
   "id",
   "type",
@@ -61,10 +60,18 @@ const promptKeys = [
 ] as const;
 export type PromptKey = typeof promptKeys[number];
 
+
+export const promptRoles = [
+  "user",
+  "system",
+  "assistant"
+] as const;
+
+export type PromptRole = typeof promptRoles[number];
+
 export type Prompt = {
   prompt: string,
-  systemPrompt: boolean,
-  initalPrompt: boolean,
+  role: PromptRole,
   title: string,
   id: string,
   type: PromptCategory,
@@ -75,7 +82,7 @@ export type Prompt = {
 export type PreparedPrompt = {
   prompt: string,
   systemPrompt: string | null,
-  initalPrompt: string | null,
+  assistantPrompt: string | null,
   title: string,
   id: string,
   type: PromptCategory,
@@ -232,8 +239,7 @@ export function PopupApp() {
           prompt: item.prompt,
           id: safeUUID(),
           type: item.type,
-          systemPrompt: false,
-          initalPrompt: false,
+          role: (item.role ?? "user") as PromptRole,
           editing: false,
           isEdited: false
         }
@@ -400,8 +406,7 @@ export function PopupApp() {
       type: promptStoreKey,
       editing: false,
       isEdited: false,
-      systemPrompt: false,
-      initalPrompt: false,
+      role: "user" as PromptRole
     };
     handleSavePrompt(newPrompt);
     clearInput(inputKey);

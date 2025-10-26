@@ -136,6 +136,7 @@ export const PromptLibraryDisplay = ({
                       tempPrompt={tempPrompt}
                       setTempPrompt={handleSetTempPrompt}
                       toggleOpen={handleToggleOpenPrompt}
+                      handleAction={handlePromptAction}
                     />
                     <div className="pl-row-buttons-container">
                       {prompt.editing &&
