@@ -3,13 +3,15 @@ import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-ki
 import React from 'react';
 import { Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
 import { PromptBuilderSortableItem } from './PromptBuilderSortableItem';
-import type { PromptBuilderRowMethods } from '../models/PromptRowMethods';
+import type { PromptBuilderMethods } from '../models/PromptRowMethods';
+import crypto from "crypto";
+import { safeUUID } from '../utilities/safeUUID';
 
 export default function PromptBuilderList({ prompts, setPrompts, onReorder, handlePromptBuilderPromptClick, idStr }: {
   prompts: Prompt[],
   setPrompts: React.Dispatch<React.SetStateAction<Prompt[]>>,
   onReorder?: (items: Prompt[]) => void, // optional callback
-  handlePromptBuilderPromptClick: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void,
+  handlePromptBuilderPromptClick: (method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void,
   idStr: string
 }) {
 
@@ -32,7 +34,7 @@ export default function PromptBuilderList({ prompts, setPrompts, onReorder, hand
     const index = newPrompts.findIndex((p) => p.id === prompt.id);
     let newId = newPrompts[index].id;
     if (newPrompts[index].prompt != prompt.prompt) {
-      newId = Date.now().toString();
+      newId = safeUUID();
     }
     newPrompts[index].isEdited = true;
     newPrompts[index].editing = false;

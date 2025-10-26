@@ -1,0 +1,48 @@
+import React from "react";
+import { Prompt } from "../popup/PopupApp";
+import PromptBuilderList from "./PromptBuilderList";
+import type { PromptBuilderMethods } from "../models/PromptRowMethods";
+
+export const PromptBuilder = ({prompts, setPrompts, handlePromptAction}: {prompts: Prompt[], setPrompts: React.Dispatch<React.SetStateAction<Prompt[]>>, handlePromptAction: (method: PromptBuilderMethods, prompt?: Prompt) => (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => void}) => {
+  return (
+    <div className="feature-container prompt-builder">
+      <div className="builder-display prompt-list-container">
+        <div className="column">
+          <div className="label">Prompt Builder</div>
+          {
+            prompts.length > 0 &&
+            <PromptBuilderList
+              prompts={prompts}
+              setPrompts={setPrompts}
+              handlePromptBuilderPromptClick={handlePromptAction}
+              idStr={"pb-main"}
+            />
+          }
+          <div>
+            <button
+              className="button"
+              onClick={handlePromptAction("copy")}
+              disabled={prompts.length === 0}
+            >
+              Copy Prompt Builder
+            </button>
+            <button
+              className="button"
+              onClick={handlePromptAction("xfer-testing-a")}
+              disabled={prompts.length === 0}
+            >
+              Copy to A Testing
+            </button>
+            <button
+              className="button"
+              onClick={handlePromptAction("xfer-testing-b")}
+              disabled={prompts.length === 0}
+            >
+              Copy to B Testing
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

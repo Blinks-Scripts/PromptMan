@@ -5,55 +5,55 @@
     "src": "../../../../../@crx/manifest",
     "isEntry": true
   },
-  "_browser-polyfill-C9RkmLtm.js": {
-    "file": "assets/browser-polyfill-C9RkmLtm.js",
+  "_browser-polyfill-DqI25ZwW.js": {
+    "file": "assets/browser-polyfill-DqI25ZwW.js",
     "name": "browser-polyfill"
   },
   "_styles-!~{004}~.js": {
     "file": "assets/styles-DwvPkYKT.css",
     "src": "_styles-!~{004}~.js"
   },
-  "_styles-CXaZEzil.js": {
-    "file": "assets/styles-CXaZEzil.js",
+  "_styles-XEmx1n4y.js": {
+    "file": "assets/styles-XEmx1n4y.js",
     "name": "styles",
     "imports": [
-      "_browser-polyfill-C9RkmLtm.js"
+      "_browser-polyfill-DqI25ZwW.js"
     ],
     "css": [
       "assets/styles-DwvPkYKT.css"
     ]
   },
   "content-script.ts-loader.js": {
-    "file": "assets/content-script.ts-loader-pwI2OwW-.js",
+    "file": "assets/content-script.ts-loader-Cvuirnnt.js",
     "src": "content-script.ts-loader.js"
   },
   "popup.html": {
-    "file": "assets/popup.html-BnjBSflh.js",
+    "file": "assets/popup.html-B-FZpTL_.js",
     "name": "popup.html",
     "src": "popup.html",
     "isEntry": true,
     "imports": [
-      "_styles-CXaZEzil.js",
-      "_browser-polyfill-C9RkmLtm.js"
+      "_styles-XEmx1n4y.js",
+      "_browser-polyfill-DqI25ZwW.js"
     ]
   },
   "src/background.ts": {
-    "file": "assets/background.ts-Bg1NS3su.js",
+    "file": "assets/background.ts-kWO8btbR.js",
     "name": "background.ts",
     "src": "src/background.ts",
     "isEntry": true,
     "imports": [
-      "_browser-polyfill-C9RkmLtm.js"
+      "_browser-polyfill-DqI25ZwW.js"
     ]
   },
   "src/content/content-script.ts": {
-    "file": "assets/content-script.ts-DELzcTss.js",
+    "file": "assets/content-script.ts-B0BNLRvL.js",
     "name": "content-script.ts",
     "src": "src/content/content-script.ts",
     "isEntry": true,
     "imports": [
-      "_styles-CXaZEzil.js",
-      "_browser-polyfill-C9RkmLtm.js"
+      "_styles-XEmx1n4y.js",
+      "_browser-polyfill-DqI25ZwW.js"
     ]
   }
 }

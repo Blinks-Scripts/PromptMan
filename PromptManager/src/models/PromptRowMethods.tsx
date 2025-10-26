@@ -1,9 +1,12 @@
 
 const promptBuilderRowMethods =[
+  "copy",
   "edit",
   "delete",
+  "xfer-testing-a",
+  "xfer-testing-b",
 ] as const;
-export type PromptBuilderRowMethods = typeof promptBuilderRowMethods[number];
+export type PromptBuilderMethods = typeof promptBuilderRowMethods[number];
 
 const savedPromptRowMethods =[
   "save",

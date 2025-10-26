@@ -63,101 +63,102 @@ export const PromptLibraryDisplay = ({
     }
 
   return (
-    <div className="column library-display prompt-list-container">
-      <div className="pl-icon"
-      style={{fontSize: "2rem"}}>{CategoryMeta[categorySelection].icon}</div>
-      <div className="pl-label">{CategoryMeta[categorySelection].label}</div>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          height: "6rem",
-          maxHeight: "60vh",
-        }}
-      >
+    <div className="feature-container prompt-library">
+      <div className="column library-display prompt-list-container">
+        <div className="pl-icon"
+        style={{fontSize: "2rem"}}>{CategoryMeta[categorySelection].icon}</div>
+        <div className="pl-label">{CategoryMeta[categorySelection].label}</div>
         <div
           style={{
-            height: "100%",
-            overflowY: "auto",
+            display: "flex",
+            flexDirection: "column",
+            height: "6rem",
+            maxHeight: "60vh",
           }}
         >
-          {savedPrompts[categorySelection]
-          && savedPrompts[categorySelection].map((prompt) => (
-            <div
-              key={prompt.id}
-              className="pl-row"
-            >
+          <div
+            style={{
+              height: "100%",
+              overflowY: "auto",
+            }}
+          >
+            {savedPrompts[categorySelection]
+            && savedPrompts[categorySelection].map((prompt) => (
               <div
-                style={{
-                  width: "100%",
-                }}
+                key={prompt.id}
+                className="pl-row"
               >
-                <div style={{ fontWeight: "bold", fontSize: "1.2rem" }} className="label">{prompt.title}</div>
-                <ConditionalDisplayEditorUnmanaged
-                  prompt={prompt}
-                  tempPrompt={tempPrompt}
-                  setTempPrompt={handleSetTempPrompt}
-                  toggleOpen={handleToggleOpenPrompt}
-                />
-              </div>
-              <div className="pl-row-buttons-container">
-                {prompt.editing &&
-                  <>
-                    <button
-                      className="button"
-                      onClick={handleCancelButtonClick(prompt)}
-                      >
-                      Cancel
-                    </button>
-                    <button
-                      className="button"
-                      onClick={handleSaveButtonClick()}
-                      >
-                      Save
-                    </button>
-                  </>
-                }
-                {
-                  !prompt.editing &&
-                  <>
-                    <button
-                      className="button"
-                      onClick={handleCopyToTesting(prompt, "a")}
-                    >
-                      A
-                    </button>
-                    <button
-                      className="button"
-                      onClick={handleCopyToTesting(prompt, "b")}
-                    >
-                      B
-                    </button>
-                    <button
-                      className="button"
-                      onClick={handleEditButtonClick(prompt)}
-                      >
-                      Edit
-                    </button>
-                  </>
-                }
-                <button
-                  className="button"
-                  onClick={handleAddPromptToBuilder(prompt)}
+                <div
+                  style={{
+                    width: "100%",
+                  }}
                 >
-                  Add to Builder
-                </button>
-                <button
-                  className="button"
-                  onClick={handleDeleteSavedPrompt(prompt)}
-                >
-                  Delete
-                </button>
+                  <div style={{ fontWeight: "bold", fontSize: "1.2rem" }} className="label">{prompt.title}</div>
+                  <ConditionalDisplayEditorUnmanaged
+                    prompt={prompt}
+                    tempPrompt={tempPrompt}
+                    setTempPrompt={handleSetTempPrompt}
+                    toggleOpen={handleToggleOpenPrompt}
+                  />
+                </div>
+                <div className="pl-row-buttons-container">
+                  {prompt.editing &&
+                    <>
+                      <button
+                        className="button"
+                        onClick={handleCancelButtonClick(prompt)}
+                        >
+                        Cancel
+                      </button>
+                      <button
+                        className="button"
+                        onClick={handleSaveButtonClick()}
+                        >
+                        Save
+                      </button>
+                    </>
+                  }
+                  {
+                    !prompt.editing &&
+                    <>
+                      <button
+                        className="button"
+                        onClick={handleCopyToTesting(prompt, "a")}
+                      >
+                        A
+                      </button>
+                      <button
+                        className="button"
+                        onClick={handleCopyToTesting(prompt, "b")}
+                      >
+                        B
+                      </button>
+                      <button
+                        className="button"
+                        onClick={handleEditButtonClick(prompt)}
+                        >
+                        Edit
+                      </button>
+                    </>
+                  }
+                  <button
+                    className="button"
+                    onClick={handleAddPromptToBuilder(prompt)}
+                  >
+                    Add to Builder
+                  </button>
+                  <button
+                    className="button"
+                    onClick={handleDeleteSavedPrompt(prompt)}
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
-            </div>
-          ))
-          }
+            ))}
+          </div>
         </div>
       </div>
     </div>
-  )
+  );
 }

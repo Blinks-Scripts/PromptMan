@@ -25,7 +25,7 @@
   "content_scripts": [
     {
       "js": [
-        "assets/content-script.ts-loader-pwI2OwW-.js"
+        "assets/content-script.ts-loader-Cvuirnnt.js"
       ],
       "matches": [
         "<all_urls>"
@@ -45,9 +45,9 @@
         "<all_urls>"
       ],
       "resources": [
-        "assets/styles-CXaZEzil.js",
-        "assets/browser-polyfill-C9RkmLtm.js",
-        "assets/content-script.ts-DELzcTss.js"
+        "assets/styles-XEmx1n4y.js",
+        "assets/browser-polyfill-DqI25ZwW.js",
+        "assets/content-script.ts-B0BNLRvL.js"
       ],
       "use_dynamic_url": false
     }

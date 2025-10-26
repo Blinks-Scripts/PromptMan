@@ -1,9 +1,9 @@
 import React from 'react';
 import { Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
 import { onDoubleClick } from '../utilities/onDoubleClick';
-import type { PromptBuilderRowMethods } from '../models/PromptRowMethods';
+import type { PromptBuilderMethods } from '../models/PromptRowMethods';
 
-export const ConditionalDisplayEditor = ({prompt, tempPrompt, setTempPrompt, handleAction}: {prompt: Prompt, tempPrompt: Prompt, setTempPrompt: (prompt: Prompt) => void, handleAction: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) => {
+export const ConditionalDisplayEditor = ({prompt, tempPrompt, setTempPrompt, handleAction}: {prompt: Prompt, tempPrompt: Prompt, setTempPrompt: (prompt: Prompt) => void, handleAction: (method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) => {
   return (
     <>
       {!prompt.editing &&

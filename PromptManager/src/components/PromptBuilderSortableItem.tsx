@@ -3,9 +3,9 @@ import { CSS } from "@dnd-kit/utilities";
 import React from 'react';
 import { Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
 import { ConditionalDisplayEditor } from './ConditionalDisplayEditor';
-import type { PromptBuilderRowMethods } from '../models/PromptRowMethods';
+import type { PromptBuilderMethods } from '../models/PromptRowMethods';
 
-export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuilderAction }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handlePromptBuilderAction: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
+export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuilderAction }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handlePromptBuilderAction: (method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
 
   const [tempPrompt, setTempPrompt] = React.useState(prompt);
 

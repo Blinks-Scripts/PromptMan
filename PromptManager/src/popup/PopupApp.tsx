@@ -22,8 +22,12 @@ import { PromptTesting } from "../components/PromptTesting";
 import { PromptBuilderSortableItem } from "../components/PromptBuilderSortableItem";
 import { onDoubleClick } from '../utilities/onDoubleClick';
 import PromptBuilderList from "../components/PromptBuilderList";
-import type { PromptBuilderRowMethods, SavedPromptRowMethods } from "../models/PromptRowMethods";
+import type { PromptBuilderMethods, SavedPromptRowMethods } from "../models/PromptRowMethods";
 import { PromptSearchDisplay } from "../components/PromptSearchDisplay";
+import { PromptBuilder } from "../components/PromptBuilder";
+import { CSVImporter } from "../components/FileImport";
+import crypto from "crypto";
+import { safeUUID } from "../utilities/safeUUID";
 
 export const promptCategories =[
   "basicPrompts",
@@ -53,7 +57,7 @@ export type Prompt = {
   isEdited: boolean,
 }
 
-function StoredPromptItem({ prompt, setPrompt, handleStoredPromptClick }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handleStoredPromptClick: (method: PromptBuilderRowMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
+function StoredPromptItem({ prompt, setPrompt, handleStoredPromptClick }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handleStoredPromptClick: (method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
 
   const [tempPrompt, setTempPrompt] = React.useState(prompt);
 
@@ -189,21 +193,41 @@ function similarity(a: string, b: string) {
 
 
 export function PopupApp() {
+  const [fileData, setFileData] = React.useState<any[]>([]);
+  const handleSetFileData = (data: any[]) => {
+    setFileData(data);
+  }
+  useEffect(() => {
+    console.log("fileData: ", fileData);
+    if (fileData.length > 0) {
+      fileData.map((item: Partial<Prompt>) => {
+        const newPrompt = {
+          title: item.title,
+          prompt: item.prompt,
+          id: safeUUID(),
+          type: item.type,
+          editing: false,
+          isEdited: false
+        }
+        handlePatchSavedPrompts({[item.type as PromptCategory]: [...savedPrompts[item.type as PromptCategory], newPrompt]});
+      })
+    }
+  }, [fileData]);
 
   const [savedPrompts, setSavedPrompts] = React.useState<{[K in PromptCategory]: Prompt[]}>({
-    basicPrompts: [] as Prompt[],
+    basicPrompts:       [] as Prompt[],
     personalityPrompts: [] as Prompt[],
-    intentPrompts: [] as Prompt[],
-    tonePrompts: [] as Prompt[],
-    etiquettePrompts: [] as Prompt[],
-    delimiters: [] as Prompt[],
-    audiencePrompts: [] as Prompt[],
-    formattingPrompts: [] as Prompt[],
-    procedurePrompts: [] as Prompt[],
-    inputSample: [] as Prompt[],
-    outputSample: [] as Prompt[],
-    builderPrompts: [] as Prompt[],
-    search: [] as Prompt[]
+    intentPrompts:      [] as Prompt[],
+    tonePrompts:        [] as Prompt[],
+    etiquettePrompts:   [] as Prompt[],
+    delimiters:         [] as Prompt[],
+    audiencePrompts:    [] as Prompt[],
+    formattingPrompts:  [] as Prompt[],
+    procedurePrompts:   [] as Prompt[],
+    inputSample:        [] as Prompt[],
+    outputSample:       [] as Prompt[],
+    builderPrompts:     [] as Prompt[],
+    search:             [] as Prompt[]
   });
 
   const inputLabels = ["mainPrompt"] as const;
@@ -333,7 +357,7 @@ export function PopupApp() {
     const newPrompt = {
       title,
       prompt: inputs[inputKey].trim(),
-      id: Date.now().toString(),
+      id: safeUUID(),
       type: promptStoreKey,
       editing: false,
       isEdited: false
@@ -430,16 +454,25 @@ export function PopupApp() {
     }
   }
 
-  const handleMainPromptBuilderAction = (method: PromptBuilderRowMethods, prompt: Prompt) =>
-    (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMainPromptBuilderAction = (method: PromptBuilderMethods, prompt?: Prompt) =>
+    (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
       e.preventDefault();
       if (method === null) return;
-      if (method === "delete") {
+      if (method === "delete" && prompt !== undefined) {
         handleMainBuilderListRemovePromptFromList(prompt);
         return;
-      } else if (method === "edit") {
+      } else if (method === "edit" && prompt !== undefined) {
         // edit prompt
         handleMainBuilderListSetPromptToEditMode(prompt);
+        return;
+      } else if (method === "copy" && prompt !== undefined) {
+        handleCopyMainPromptBuilderList();
+        return;
+      } else if (method === "xfer-testing-a") {
+        copyToTesting(mainPromptBuilderList, "a");
+        return;
+      } else if (method === "xfer-testing-b") {
+        copyToTesting(mainPromptBuilderList, "b");
         return;
       }
     };
@@ -472,7 +505,7 @@ export function PopupApp() {
     };
 
 
-  const handlePromptBuilderListPromptClick = (list: Prompt[], setList: React.Dispatch<React.SetStateAction<Prompt[]>>, method: PromptBuilderRowMethods, prompt: Prompt) =>
+  const handlePromptBuilderListPromptClick = (list: Prompt[], setList: React.Dispatch<React.SetStateAction<Prompt[]>>, method: PromptBuilderMethods, prompt: Prompt) =>
     (e: React.MouseEvent<HTMLDivElement>) => {
       e.preventDefault();
       console.log("handlePromptBuilderListPromptClick");
@@ -519,8 +552,7 @@ export function PopupApp() {
   }
 
   // Copy a builder prompt to an A/B testing field
-  const copyToTesting = (list: Prompt[], side: "a" | "b") =>
-    (e: React.MouseEvent<HTMLButtonElement>) => {
+  const copyToTesting = (list: Prompt[], side: "a" | "b") => {
       // make a shallow copy of list
       console.log("copyToTesting");
       console.log(list);
@@ -598,6 +630,7 @@ export function PopupApp() {
   return (
     <div className="container">
       <div className="column">
+        <CSVImporter {...{data: fileData, handleSetData: handleSetFileData}}/>
         <TitleHeader/>
         <div className="feature-container prompt-input">
           {/* new prompt */}
@@ -638,6 +671,7 @@ export function PopupApp() {
             })}
           </div>
         </div>
+
         {/* prompt search */}
         <div className="feature-container prompt-search">
           {
@@ -666,76 +700,40 @@ export function PopupApp() {
             </>
           }
         </div>
+
         {/* prompt library - selected category */}
-        <div className="feature-container prompt-library">
-          <PromptLibraryDisplay
-            prompts={savedPrompts[categorySelectionMemo]}
-            savedPrompts={savedPrompts}
-            categorySelection={categorySelectionMemo}
-            handleAddPromptToBuilder={handleAddPromptToBuilder}
-            handleEditSavedPrompt={handleSavedPromptAction}
-            handleDeleteSavedPrompt={handleDeleteSavedPrompt}
-            handlePromptAction={handleSavedPromptAction}
-          />
-        </div>
+        <PromptLibraryDisplay
+          prompts={savedPrompts[categorySelectionMemo]}
+          savedPrompts={savedPrompts}
+          categorySelection={categorySelectionMemo}
+          handleAddPromptToBuilder={handleAddPromptToBuilder}
+          handleEditSavedPrompt={handleSavedPromptAction}
+          handleDeleteSavedPrompt={handleDeleteSavedPrompt}
+          handlePromptAction={handleSavedPromptAction}
+        />
       </div>
+
+      {/* Right Side */}
       <div className="column">
-        <div className="feature-container prompt-builder">
-          {/* prompt builder */}
-            <div className="builder-display prompt-list-container">
-              <div className="column">
-                <div className="label">Prompt Builder</div>
-                {
-                  mainPromptBuilderList.length > 0 &&
-                  <PromptBuilderList
-                    prompts={mainPromptBuilderList}
-                    setPrompts={setMainPromptBuilderList}
-                    handlePromptBuilderPromptClick={handleMainPromptBuilderAction}
-                    idStr={"pb-main"}
-                  />
-                }
-                <div>
-                  <button
-                    className="button"
-                    onClick={handleCopyMainPromptBuilderList()}
-                    disabled={mainPromptBuilderList.length === 0}
-                  >
-                    Copy Prompt Builder
-                  </button>
-                  <button
-                    className="button"
-                    onClick={copyToTesting(mainPromptBuilderList, "a")}
-                    disabled={mainPromptBuilderList.length === 0}
-                  >
-                    Copy to A Testing
-                  </button>
-                  <button
-                    className="button"
-                    onClick={copyToTesting(mainPromptBuilderList, "b")}
-                    disabled={mainPromptBuilderList.length === 0}
-                  >
-                    Copy to B Testing
-                  </button>
-                </div>
-              </div>
-            </div>
-        </div>
+
+        {/* prompt builder */}
+        <PromptBuilder
+          prompts={mainPromptBuilderList}
+          setPrompts={setMainPromptBuilderList}
+          handlePromptAction={handleMainPromptBuilderAction}
+        />
+
         { /* prompt testing */}
-        <div className="feature-container prompt-testing">
-          <div className="column">
-            <div className="label">Prompt Testing</div>
-            <PromptTesting
-              savedPrompts={savedPrompts}
-              prompts={mainPromptBuilderList}
-              aPrompt={aPrompt}
-              setAPrompt={setAPrompt}
-              bPrompt={bPrompt}
-              setBPrompt={setBPrompt}
-              handlePromptBuilderPromptClick={handlePromptBuilderListPromptClick}
-              handleCopyPromptBuilder={handleCopyPromptBuilder}
-            />
-          </div>
-        </div>
+        <PromptTesting
+          savedPrompts={savedPrompts}
+          prompts={mainPromptBuilderList}
+          aPrompt={aPrompt}
+          setAPrompt={setAPrompt}
+          bPrompt={bPrompt}
+          setBPrompt={setBPrompt}
+          handlePromptBuilderPromptClick={handlePromptBuilderListPromptClick}
+          handleCopyPromptBuilder={handleCopyPromptBuilder}
+        />
 
         {/* sign in / poput */}
         <div
