@@ -508,7 +508,7 @@ export function PopupApp() {
         // edit prompt
         handleMainBuilderListSetPromptToEditMode(prompt);
         return;
-      } else if (method === "copy" && prompt !== undefined) {
+      } else if (method === "copy") {
         handleCopyMainPromptBuilderList();
         return;
       } else if (method === "xfer-testing-a") {
@@ -549,7 +549,7 @@ export function PopupApp() {
 
 
   const handlePromptBuilderListPromptClick = (list: Prompt[], setList: React.Dispatch<React.SetStateAction<Prompt[]>>, method: PromptBuilderMethods, prompt: Prompt) =>
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.MouseEvent<HTMLButtonElement | HTMLDivElement>) => {
       e.preventDefault();
       console.log("handlePromptBuilderListPromptClick");
       console.log(method);
@@ -566,8 +566,7 @@ export function PopupApp() {
       }
   }
 
-  const handleCopyMainPromptBuilderList = () =>
-    (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleCopyMainPromptBuilderList = () => {
       const promptBuilderPrompt = mainPromptBuilderList.map((p) => p.prompt).join("\n\n").trim();
       navigator.clipboard.writeText(promptBuilderPrompt);
       alert("Copied to clipboard");
@@ -755,7 +754,7 @@ export function PopupApp() {
             handleDeleteSavedPrompt={handleDeleteSavedPrompt}
             handlePromptAction={handleSavedPromptAction}
           >
-            <div className="row" style={{justifyContent: "space-evenly"}}>
+            <div className="row" style={{justifyContent: "flex-start"}}>
               <CSVImporter {...{data: fileData, handleSetData: handleSetFileData}}/>
               <CSVExporter {...{data: savedPrompts}}/>
             </div>
@@ -766,7 +765,7 @@ export function PopupApp() {
                 return (
                   <button
                     key={category}
-                    className={category == categorySelection ? "button selected" : "button"}
+                    className={category == categorySelection ? "category-button selected" : "category-button"}
                     onClick={handleSetCategorySelection(category)}
                   >
                     <div>

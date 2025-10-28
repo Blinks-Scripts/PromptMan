@@ -4,8 +4,9 @@ import React from 'react';
 import { Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
 import { ConditionalDisplayEditor } from './ConditionalDisplayEditor';
 import type { PromptBuilderMethods } from '../models/PromptRowMethods';
+import { roleIcons } from "../models/RoleIcons";
 
-export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuilderAction }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handlePromptBuilderAction: (method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
+export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuilderAction }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handlePromptBuilderAction: (method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLButtonElement | HTMLDivElement>) => void}) {
 
   const [tempPrompt, setTempPrompt] = React.useState(prompt);
 
@@ -22,7 +23,10 @@ export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuild
 
   if (!prompt.prompt) return null;
 
-  const handleSaveTempPrompt = () => {
+  const handleSaveTempPrompt = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    console.log("saving temp prompt: ", tempPrompt);
+    console.log("tempprompt.role: ", tempPrompt.role);
     setPrompt(tempPrompt);
   }
 
@@ -43,7 +47,7 @@ export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuild
 
       {/* Clickable label */}
       <div
-        className="pb-row-content-container"
+        className={`pb-row-content-container ${roleIcons[prompt.role]}`}
       >
         <ConditionalDisplayEditor
           prompt={prompt}
@@ -67,7 +71,7 @@ export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuild
             className="pb-row-button"
             onClick={handlePromptBuilderAction("delete", prompt)}
           >
-            {/* trash emoji */}
+            {/* trash icon */}
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="false" role="img">
               <title>Delete</title>
               <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">

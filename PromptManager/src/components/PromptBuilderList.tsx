@@ -1,6 +1,6 @@
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
 import { PromptBuilderSortableItem } from './PromptBuilderSortableItem';
 import type { PromptBuilderMethods } from '../models/PromptRowMethods';
@@ -11,11 +11,20 @@ export default function PromptBuilderList({ prompts, setPrompts, onReorder, hand
   prompts: Prompt[],
   setPrompts: React.Dispatch<React.SetStateAction<Prompt[]>>,
   onReorder?: (items: Prompt[]) => void, // optional callback
-  handlePromptBuilderPromptClick: (method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void,
+  handlePromptBuilderPromptClick: (method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLButtonElement | HTMLDivElement>) => void,
   idStr: string
 }) {
 
   const sensors = useSensors(useSensor(PointerSensor));
+  const roleValues = {
+    system: 0,
+    assistant: 1,
+    user: 2
+  }
+
+  useEffect(() => {
+
+  },[prompts]);
 
   const handleDragEnd = (event: any) => {
     const { active, over } = event;
@@ -40,6 +49,7 @@ export default function PromptBuilderList({ prompts, setPrompts, onReorder, hand
     newPrompts[index].editing = false;
     newPrompts[index].prompt = prompt.prompt;
     newPrompts[index].id = newId;
+    newPrompts[index].role = prompt.role;
     setPrompts(newPrompts);
   }
 
@@ -50,7 +60,7 @@ export default function PromptBuilderList({ prompts, setPrompts, onReorder, hand
       onDragEnd={handleDragEnd}
     >
       <SortableContext items={prompts} strategy={verticalListSortingStrategy}>
-        {Array.from(prompts).map((prompt) => (
+        {prompts && Array.from(prompts).sort((a, b) => roleValues[a.role] - roleValues[b.role]).map((prompt) => (
           <PromptBuilderSortableItem
             key={prompt.id}
             prompt={prompt}

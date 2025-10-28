@@ -28,9 +28,9 @@ export function themeToCssVars(theme: ThemeSpec) {
   const fga = readableTextColor(theme.accent);
 
   // gradient-to
-  const pg = tinycolor(theme.primary).spin(-45).toHexString();
-  const sg = tinycolor(theme.secondary).spin(-45).toHexString();
-  const ag = tinycolor(theme.accent).spin(-45).toHexString();
+  const pg = tinycolor(theme.primary).spin(-15).toHexString();
+  const sg = tinycolor(theme.secondary).spin(-15).toHexString();
+  const ag = tinycolor(theme.accent).spin(-15).toHexString();
 
   // background
 

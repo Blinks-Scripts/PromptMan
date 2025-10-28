@@ -63,6 +63,13 @@ export const PromptLibraryDisplay = ({
       handlePromptAction(action, prompt);
     }
 
+  const handleSetRole = (role: "system" | "assistant" | "user") =>
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      const newPrompt = structuredClone(tempPrompt);
+      newPrompt.role = role;
+      setTempPrompt(newPrompt);
+    };
+
   return (
     <div className="feature-container prompt-library">
       {children}
@@ -75,8 +82,8 @@ export const PromptLibraryDisplay = ({
           style={{
             display: "flex",
             flexDirection: "column",
-            height: "6rem",
-            maxHeight: "60vh",
+            height: "100%",
+            maxHeight: "80vh",
           }}
         >
           <div
@@ -126,6 +133,29 @@ export const PromptLibraryDisplay = ({
                           onClick={handleEditButtonClick(prompt)}
                           >
                           Edit
+                        </button>
+                      </div>
+                    }
+                    {
+                      prompt.editing &&
+                      <div className="pb-row-buttons-container">
+                        <button
+                          className={`button ${tempPrompt.role === "system" ? "radio-selection" : ""}`}
+                          onClick={handleSetRole("system")}
+                        >
+                          System
+                        </button>
+                        <button
+                          className={`button ${tempPrompt.role === "assistant" ? "radio-selection" : ""}`}
+                          onClick={handleSetRole("assistant")}
+                        >
+                          Assistant
+                        </button>
+                        <button
+                          className={`button ${tempPrompt.role === "user" ? "radio-selection" : ""}`}
+                          onClick={handleSetRole("user")}
+                        >
+                          User
                         </button>
                       </div>
                     }

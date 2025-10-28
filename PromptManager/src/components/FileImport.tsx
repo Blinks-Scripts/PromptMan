@@ -2,13 +2,6 @@ import React, { useState, useEffect } from "react";
 import Papa from "papaparse";
 
 export const CSVImporter = ({data, handleSetData}: {data: any, handleSetData: (data: any) => void}) => {
-  const [toggleElement, setToggleElement] = useState(false);
-
-  useEffect(() => {
-    if (data.length == 0) {
-      setToggleElement(p => !p);
-    }
-  }, [data]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -23,25 +16,22 @@ export const CSVImporter = ({data, handleSetData}: {data: any, handleSetData: (d
       },
     });
   };
+  const handleButtonClick = () => {
+    const fileInput = document.createElement('input');
+    fileInput.setAttribute('type', 'file');
+    fileInput.setAttribute('accept', '.csv');
+    fileInput.addEventListener('change', (e) => handleFileChange(e as unknown as React.ChangeEvent<HTMLInputElement>));
+    fileInput.click();
+  };
 
   return (
     <div className="p-4">
-      {
-        toggleElement &&
-        <input
-          type="file"
-          accept=".csv"
-          onChange={handleFileChange}
-        />
-      }
-      {
-        !toggleElement &&
-        <input
-          type="file"
-          accept=".csv"
-          onChange={handleFileChange}
-        />
-      }
+      <button
+        className="button"
+        onClick={handleButtonClick}
+      >
+        Import CSV file
+      </button>
     </div>
   );
 };

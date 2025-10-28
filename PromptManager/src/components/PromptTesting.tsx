@@ -110,7 +110,7 @@ export function PromptTesting(
     setAPrompt: React.Dispatch<React.SetStateAction<Prompt[]>>,
     bPrompt: Prompt[],
     setBPrompt: React.Dispatch<React.SetStateAction<Prompt[]>>,
-    handlePromptBuilderPromptClick: (list: Prompt[], setList: React.Dispatch<React.SetStateAction<Prompt[]>>, method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void
+    handlePromptBuilderPromptClick: (list: Prompt[], setList: React.Dispatch<React.SetStateAction<Prompt[]>>, method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLButtonElement | HTMLDivElement>) => void
     handleCopyPromptBuilder: (list: Prompt[]) => (e: React.MouseEvent<HTMLButtonElement>) => void
   }) {
 
