@@ -8,6 +8,7 @@ export const CSVExporter = ({data}: {data: {[key in PromptCategory]: Prompt[]}})
   return (
     <div className="p-4">
       <button
+        className="button"
         onClick={() => {
           let csv = `title,prompt,type\n`;
           csv +=

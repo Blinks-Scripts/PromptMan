@@ -189,7 +189,7 @@ const SearchField = ({handleSearch}: {handleSearch: (e: React.ChangeEvent<HTMLIn
   return (
     <div className="row">
       <input
-        className="mp-text-input"
+        className="sf-text-input"
         type="text"
         placeholder="Search..."
         onChange={handleSearch}
@@ -687,28 +687,29 @@ export function PopupApp() {
               onChange={handleSetInput("mainPrompt")}
             />
             <div className="column" style={{ width: "min-content",alignItems: "flex-end" }}>
+              <label htmlFor="prompt-input-category">
+                Category
+                <select
+                  id="prompt-input-category"
+                  value={inputCategorySelection}
+                  className="button"
+                  onChange={handleSetInputCategorySelection()}
+                  >
+                  {promptCategories.map((category) => {
+                    return (
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
+                    );
+                  })}
+                </select>
+              </label>
               <button
                 className="button"
                 onClick={handleCapturePrompt("mainPrompt", inputCategorySelection)}
               >
                 Save Prompt
               </button>
-              <label htmlFor="prompt-input-category">
-                Category
-              </label>
-              <select
-                id="prompt-input-category"
-                value={inputCategorySelection}
-                onChange={handleSetInputCategorySelection()}
-              >
-                {promptCategories.map((category) => {
-                  return (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  );
-                })}
-              </select>
             </div>
           </div>
         </div>
@@ -753,28 +754,13 @@ export function PopupApp() {
             handleEditSavedPrompt={handleSavedPromptAction}
             handleDeleteSavedPrompt={handleDeleteSavedPrompt}
             handlePromptAction={handleSavedPromptAction}
+            handleSetCategorySelection={handleSetCategorySelection}
           >
             <div className="row" style={{justifyContent: "flex-start"}}>
               <CSVImporter {...{data: fileData, handleSetData: handleSetFileData}}/>
               <CSVExporter {...{data: savedPrompts}}/>
             </div>
             {/* prompt category buttons */}
-            <div className="flex-wrap-container">
-              {promptCategories.map((category) => {
-                if (category === "search") return null;
-                return (
-                  <button
-                    key={category}
-                    className={category == categorySelection ? "category-button selected" : "category-button"}
-                    onClick={handleSetCategorySelection(category)}
-                  >
-                    <div>
-                      {category}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
           </PromptLibraryDisplay>
         }
       </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { Prompt, PromptCategory } from "../popup/PopupApp";
+import { Prompt, promptCategories, PromptCategory } from "../popup/PopupApp";
 import { CategoryMeta } from "../models/CategoryMeta";
 import type { SavedPromptRowMethods } from "../models/PromptRowMethods";
 import { ConditionalDisplayEditor, ConditionalDisplayEditorUnmanaged } from "./ConditionalDisplayEditor";
@@ -12,6 +12,7 @@ export const PromptLibraryDisplay = ({
   handleEditSavedPrompt,
   handleDeleteSavedPrompt,
   handlePromptAction,
+  handleSetCategorySelection
 }: {
   children: React.ReactNode
   prompts: Prompt[],
@@ -21,6 +22,7 @@ export const PromptLibraryDisplay = ({
   handleEditSavedPrompt: (method: SavedPromptRowMethods, prompt: Prompt) => void,
   handleDeleteSavedPrompt: (prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => void
   handlePromptAction: (method: SavedPromptRowMethods, prompt: Prompt) => void,
+  handleSetCategorySelection: (category: PromptCategory) => (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => void
 }) => {
   const [tempPrompt, setTempPrompt] = React.useState({} as Prompt);
 
@@ -72,8 +74,31 @@ export const PromptLibraryDisplay = ({
 
   return (
     <div className="feature-container prompt-library">
-      {children}
+      <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between" }}>
+        <div>
+          Prompt Library
+        </div>
+        <div>
+          {children}
+        </div>
+      </div>
       <div className="column library-display prompt-list-container">
+        <div className="flex-wrap-container">
+          {promptCategories.map((category) => {
+            if (category === "search") return null;
+            return (
+              <button
+                key={category}
+                className={category == categorySelection ? "category-button selected" : "category-button"}
+                onClick={handleSetCategorySelection(category)}
+              >
+                <div>
+                  {category}
+                </div>
+              </button>
+            );
+          })}
+        </div>
         <div className="row">
           <div className="pl-icon" style={{fontSize: "2rem"}}>{CategoryMeta[categorySelection].icon}</div>
           <div className="pl-label">{CategoryMeta[categorySelection].label}</div>

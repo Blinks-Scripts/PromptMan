@@ -48,10 +48,10 @@ export const AISelection = ({aiModels, aiSelection, setAiSelection}: {aiModels: 
 
   return (
     <div>
-      <div>Selection</div>
+      <div>Model Selection</div>
       <div>{aiSelection.model}</div>
       <label htmlFor="model">Model</label>
-      <select id="model" value={aiSelection.model} onChange={(e) => setAiSelection({provider: aiSelection.provider, model: e.target.value})}>
+      <select className="button" id="model" value={aiSelection.model} onChange={(e) => setAiSelection({provider: aiSelection.provider, model: e.target.value})}>
         {aiModels.map((model) => (
           <option key={model.id} value={model.id}>{model.id}</option>
         ))}
