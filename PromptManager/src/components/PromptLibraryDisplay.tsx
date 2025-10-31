@@ -76,7 +76,7 @@ export const PromptLibraryDisplay = ({
   return (
     <div className="feature-container prompt-library">
       <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between" }}>
-        <div>
+        <div className="feature-label">
           Prompt Library
         </div>
         <div>

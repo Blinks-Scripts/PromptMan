@@ -678,7 +678,7 @@ export function PopupApp() {
         <TitleHeader/>
         <div className="feature-container prompt-input">
           {/* new prompt */}
-          <label htmlFor="prompt-input-main">
+          <label className="feature-label" htmlFor="prompt-input-main">
             New Prompt
           </label>
           <div className="row">
@@ -692,21 +692,23 @@ export function PopupApp() {
             <div className="column" style={{ width: "min-content",alignItems: "flex-end" }}>
               <label htmlFor="prompt-input-category">
                 Category
-                <select
-                  id="prompt-input-category"
-                  value={inputCategorySelection}
-                  className="button"
-                  onChange={handleSetInputCategorySelection()}
-                  >
-                  {promptCategories.map((category) => {
-                    return (
-                      <option key={category} value={category}>
-                        {category}
-                      </option>
-                    );
-                  })}
-                </select>
               </label>
+                <ButtonBorderWrapper >
+                  <select
+                    id="prompt-input-category"
+                    value={inputCategorySelection}
+                    className="button"
+                    onChange={handleSetInputCategorySelection()}
+                    >
+                    {promptCategories.map((category) => {
+                      return (
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </ButtonBorderWrapper>
               <ButtonBorderWrapper>
                 <button
                   className="button"
