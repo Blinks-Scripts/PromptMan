@@ -1,4 +1,5 @@
 import browser from "webextension-polyfill";
+import { ButtonBorderWrapper } from "./ButtonBorderWrapper";
 
 export function PopoutButton() {
   async function popOut() {
@@ -17,8 +18,10 @@ export function PopoutButton() {
   }
 
   return (
-    <button className="button" onClick={popOut}>
-      Pop out
-    </button>
+    <ButtonBorderWrapper>
+      <button className="button" onClick={popOut}>
+        Pop out
+      </button>
+    </ButtonBorderWrapper>
   );
 }

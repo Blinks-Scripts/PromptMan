@@ -43,7 +43,8 @@ export function InPageApp({ host, shadowRoot }: { host: HTMLElement; shadowRoot:
       <div className="header">
         <div style={{ flex: 1, fontWeight: 700 }}>My Ext — in page</div>
         <div>
-          <button
+          <ButtonBorderWrapper>
+      <button
             className="button"
             onClick={() => {
               // remove host to "close"
@@ -52,6 +53,7 @@ export function InPageApp({ host, shadowRoot }: { host: HTMLElement; shadowRoot:
           >
             Close
           </button>
+      </ButtonBorderWrapper>
         </div>
       </div>
       <div className="content" ref={contentRef}>

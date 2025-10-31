@@ -5,6 +5,7 @@ import { Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
 import { ConditionalDisplayEditor } from './ConditionalDisplayEditor';
 import type { PromptBuilderMethods } from '../models/PromptRowMethods';
 import { roleIcons } from "../models/RoleIcons";
+import { ButtonBorderWrapper } from "./ButtonBorderWrapper";
 
 export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuilderAction }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handlePromptBuilderAction: (method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLButtonElement | HTMLDivElement>) => void}) {
 
@@ -60,12 +61,14 @@ export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuild
         >
           {
             prompt.editing &&
-            <button
-              className="pb-row-button"
-              onClick={handleSaveTempPrompt}
-            >
-              Save
-            </button>
+            <ButtonBorderWrapper>
+              <button
+                className="pb-row-button"
+                onClick={handleSaveTempPrompt}
+              >
+                Save
+              </button>
+            </ButtonBorderWrapper>
           }
           <div
             className="pb-row-button"

@@ -10,6 +10,7 @@ import type { PromptBuilderMethods } from '../models/PromptRowMethods';
 import { ModelsResponse } from '../models/LMStudioTypes';
 import crypto from "crypto";
 import { safeUUID } from '../utilities/safeUUID';
+import { ButtonBorderWrapper } from './ButtonBorderWrapper';
 
 const AIProviders = [
   "openai",
@@ -271,11 +272,15 @@ export function PromptTesting(
           </div>
           <div className="row">
             <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem"}}>
-              <button className="button" onClick={handleSendClick(aPrompt, setAOutput)}>Send A</button>
+              <ButtonBorderWrapper>
+                <button className="button" onClick={handleSendClick(aPrompt, setAOutput)}>Send A</button>
+              </ButtonBorderWrapper>
             </div>
             { abTesting &&
               <div className="column" style={{flex: 1,width: "100%", paddingRight: "0rem"}}>
-                <button className="button" onClick={handleSendClick(bPrompt, setBOutput)}>Send B</button>
+                <ButtonBorderWrapper>
+                  <button className="button" onClick={handleSendClick(bPrompt, setBOutput)}>Send B</button>
+                </ButtonBorderWrapper>
               </div>
             }
           </div>
@@ -295,24 +300,28 @@ export function PromptTesting(
           {/* controls */}
           <div className="row">
             <div className="column">
-              <button
-                className="button"
-                onClick={() => {
-                  setAbTesting(!abTesting);
-                }}
-              >
-                {abTesting ? "Disable A/B Testing" : "Enable A/B Testing"}
-              </button>
+              <ButtonBorderWrapper>
+                <button
+                  className="button"
+                  onClick={() => {
+                    setAbTesting(!abTesting);
+                  }}
+                >
+                  {abTesting ? "Disable A/B Testing" : "Enable A/B Testing"}
+                </button>
+              </ButtonBorderWrapper>
             </div>
             <div className="column">
-              <button
-                className="button"
-                onClick={
-                  captureOutputLog()
-                }
-              >
-                Get Log
-              </button>
+              <ButtonBorderWrapper>
+                <button
+                  className="button"
+                  onClick={
+                    captureOutputLog()
+                  }
+                >
+                  Get Log
+                </button>
+              </ButtonBorderWrapper>
             </div>
           </div>
         </div>

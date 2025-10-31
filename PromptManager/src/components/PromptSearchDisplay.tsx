@@ -3,6 +3,7 @@ import { Prompt, PromptCategory } from "../popup/PopupApp";
 import { CategoryMeta } from "../models/CategoryMeta";
 import type { SavedPromptRowMethods } from "../models/PromptRowMethods";
 import { ConditionalDisplayEditor, ConditionalDisplayEditorUnmanaged } from "./ConditionalDisplayEditor";
+import { ButtonBorderWrapper } from "./ButtonBorderWrapper";
 export const PromptSearchDisplay = ({
   prompts,
   categorySelection,
@@ -91,45 +92,56 @@ export const PromptSearchDisplay = ({
                   tempPrompt={tempPrompt}
                   setTempPrompt={handleSetTempPrompt}
                   toggleOpen={handleToggleOpenPrompt}
+                  handleAction={handlePromptAction}
                 />
               </div>
               <div className="pl-row-buttons-container">
                 {prompt.editing &&
                   <>
-                    <button
-                      className="button"
-                      onClick={handleCancelButtonClick(prompt)}
-                      >
-                      Cancel
-                    </button>
-                    <button
-                      className="button"
-                      onClick={handleSaveButtonClick()}
-                      >
-                      Save
-                    </button>
+                    <ButtonBorderWrapper>
+                      <button
+                        className="button"
+                        onClick={handleCancelButtonClick(prompt)}
+                        >
+                        Cancel
+                      </button>
+                    </ButtonBorderWrapper>
+                    <ButtonBorderWrapper>
+                      <button
+                        className="button"
+                        onClick={handleSaveButtonClick()}
+                        >
+                        Save
+                      </button>
+                    </ButtonBorderWrapper>
                   </>
                 }
                 {!prompt.editing &&
+                  <ButtonBorderWrapper>
+                    <button
+                      className="button"
+                      onClick={handleEditButtonClick(prompt)}
+                    >
+                      Edit
+                    </button>
+                  </ButtonBorderWrapper>
+                }
+                <ButtonBorderWrapper>
                   <button
                     className="button"
-                    onClick={handleEditButtonClick(prompt)}
+                    onClick={handleAddPromptToBuilder(prompt)}
                   >
-                    Edit
+                    Add to Builder
                   </button>
-                }
-                <button
-                  className="button"
-                  onClick={handleAddPromptToBuilder(prompt)}
-                >
-                  Add to Builder
-                </button>
-                <button
-                  className="button"
-                  onClick={handleDeleteSavedPrompt(prompt)}
-                >
-                  Delete
-                </button>
+                </ButtonBorderWrapper>
+                <ButtonBorderWrapper>
+                  <button
+                    className="button"
+                    onClick={handleDeleteSavedPrompt(prompt)}
+                  >
+                    Delete
+                  </button>
+                </ButtonBorderWrapper>
               </div>
             </div>
           ))

@@ -1,9 +1,12 @@
 import { openAuthWindow } from '../common/auth';
+import { ButtonBorderWrapper } from './ButtonBorderWrapper';
 
 export function SignInButton() {
  return (
-    <button className="button" onClick={() => openAuthWindow("google")}>
-      Sign in
-    </button>
+    <ButtonBorderWrapper>
+      <button className="button" onClick={() => openAuthWindow("google")}>
+        Sign in
+      </button>
+    </ButtonBorderWrapper>
   );
 }

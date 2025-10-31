@@ -30,6 +30,7 @@ import crypto from "crypto";
 import { safeUUID } from "../utilities/safeUUID";
 import { search } from "webextension-polyfill";
 import { CSVExporter } from "../components/FileExport";
+import { ButtonBorderWrapper } from "../components/ButtonBorderWrapper";
 
 export const promptCategories =[
   "basicPrompts",
@@ -156,12 +157,14 @@ function StoredPromptItem({ prompt, setPrompt, handleStoredPromptClick }: {promp
         >
           {
             prompt.editing &&
-            <button
-              className="pb-row-button"
-              onClick={handleSaveTempPrompt}
-            >
-              Save
-            </button>
+            <ButtonBorderWrapper>
+              <button
+                className="pb-row-button"
+                onClick={handleSaveTempPrompt}
+              >
+                Save
+              </button>
+            </ButtonBorderWrapper>
           }
           <div
             className="pb-row-button"
@@ -704,12 +707,14 @@ export function PopupApp() {
                   })}
                 </select>
               </label>
-              <button
-                className="button"
-                onClick={handleCapturePrompt("mainPrompt", inputCategorySelection)}
-              >
-                Save Prompt
-              </button>
+              <ButtonBorderWrapper>
+                <button
+                  className="button"
+                  onClick={handleCapturePrompt("mainPrompt", inputCategorySelection)}
+                >
+                  Save Prompt
+                </button>
+              </ButtonBorderWrapper>
             </div>
           </div>
         </div>
@@ -718,9 +723,11 @@ export function PopupApp() {
         <div className="feature-container prompt-search">
           {
             !searchFieldOpen &&
-            <button className="button" onClick={handleOpenSearchField} >
-              Search
-            </button>
+            <ButtonBorderWrapper>
+              <button className="button" onClick={handleOpenSearchField} >
+                Search
+              </button>
+            </ButtonBorderWrapper>
           }
           {
             searchFieldOpen &&
@@ -728,9 +735,11 @@ export function PopupApp() {
               <SearchField
                 handleSearch={handleSetSearchTerm()}
               />
-              <button className="button" onClick={handleCloseSearchField} >
-                Close Search
-              </button>
+              <ButtonBorderWrapper>
+                <button className="button" onClick={handleCloseSearchField} >
+                  Close Search
+                </button>
+              </ButtonBorderWrapper>
               <PromptSearchDisplay
                 prompts={filteredPrompts}
                 categorySelection={categorySelectionMemo}

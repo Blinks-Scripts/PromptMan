@@ -3,6 +3,7 @@ import { Prompt, promptCategories, PromptCategory } from "../popup/PopupApp";
 import { CategoryMeta } from "../models/CategoryMeta";
 import type { SavedPromptRowMethods } from "../models/PromptRowMethods";
 import { ConditionalDisplayEditor, ConditionalDisplayEditorUnmanaged } from "./ConditionalDisplayEditor";
+import { ButtonBorderWrapper } from "./ButtonBorderWrapper";
 export const PromptLibraryDisplay = ({
   children,
   prompts,
@@ -87,15 +88,17 @@ export const PromptLibraryDisplay = ({
           {promptCategories.map((category) => {
             if (category === "search") return null;
             return (
-              <button
-                key={category}
-                className={category == categorySelection ? "category-button selected" : "category-button"}
-                onClick={handleSetCategorySelection(category)}
-              >
-                <div>
-                  {category}
-                </div>
-              </button>
+              <ButtonBorderWrapper>
+                <button
+                  key={category}
+                  className={category == categorySelection ? "category-button selected" : "category-button"}
+                  onClick={handleSetCategorySelection(category)}
+                >
+                  <div>
+                    {category}
+                  </div>
+                </button>
+              </ButtonBorderWrapper>
             );
           })}
         </div>
@@ -135,53 +138,67 @@ export const PromptLibraryDisplay = ({
                     {
                       !prompt.editing &&
                       <div style={{display: "flex", width: "100%", justifyContent: "flex-end" }}>
-                        <button
-                          className="button"
-                          onClick={handleAddPromptToBuilder(prompt)}
-                        >
-                          + Builder
-                        </button>
-                        <button
-                          className="button"
-                          onClick={handleCopyToTesting(prompt, "a")}
-                        >
-                          + A
-                        </button>
-                        <button
-                          className="button"
-                          onClick={handleCopyToTesting(prompt, "b")}
-                        >
-                          + B
-                        </button>
-                        <button
-                          className="button"
-                          onClick={handleEditButtonClick(prompt)}
+                        <ButtonBorderWrapper>
+                          <button
+                            className="button"
+                            onClick={handleAddPromptToBuilder(prompt)}
                           >
-                          Edit
-                        </button>
+                            + Builder
+                          </button>
+                        </ButtonBorderWrapper>
+                        <ButtonBorderWrapper>
+                          <button
+                            className="button"
+                            onClick={handleCopyToTesting(prompt, "a")}
+                          >
+                            + A
+                          </button>
+                        </ButtonBorderWrapper>
+                        <ButtonBorderWrapper>
+                          <button
+                            className="button"
+                            onClick={handleCopyToTesting(prompt, "b")}
+                          >
+                            + B
+                          </button>
+                        </ButtonBorderWrapper>
+                        <ButtonBorderWrapper>
+                          <button
+                            className="button"
+                            onClick={handleEditButtonClick(prompt)}
+                            >
+                            Edit
+                          </button>
+                        </ButtonBorderWrapper>
                       </div>
                     }
                     {
                       prompt.editing &&
                       <div className="pb-row-buttons-container">
-                        <button
-                          className={`button ${tempPrompt.role === "system" ? "radio-selection" : ""}`}
-                          onClick={handleSetRole("system")}
-                        >
-                          System
-                        </button>
-                        <button
-                          className={`button ${tempPrompt.role === "assistant" ? "radio-selection" : ""}`}
-                          onClick={handleSetRole("assistant")}
-                        >
-                          Assistant
-                        </button>
-                        <button
-                          className={`button ${tempPrompt.role === "user" ? "radio-selection" : ""}`}
-                          onClick={handleSetRole("user")}
-                        >
-                          User
-                        </button>
+                        <ButtonBorderWrapper>
+                          <button
+                            className={`button ${tempPrompt.role === "system" ? "radio-selection" : ""}`}
+                            onClick={handleSetRole("system")}
+                          >
+                            System
+                          </button>
+                        </ButtonBorderWrapper>
+                        <ButtonBorderWrapper>
+                          <button
+                            className={`button ${tempPrompt.role === "assistant" ? "radio-selection" : ""}`}
+                            onClick={handleSetRole("assistant")}
+                          >
+                            Assistant
+                          </button>
+                        </ButtonBorderWrapper>
+                        <ButtonBorderWrapper>
+                          <button
+                            className={`button ${tempPrompt.role === "user" ? "radio-selection" : ""}`}
+                            onClick={handleSetRole("user")}
+                          >
+                            User
+                          </button>
+                        </ButtonBorderWrapper>
                       </div>
                     }
                   </div>
@@ -196,24 +213,30 @@ export const PromptLibraryDisplay = ({
                     <div className="pl-row-buttons-container">
                       {prompt.editing &&
                         <>
-                          <button
-                            className="button"
-                            onClick={handleCancelButtonClick(prompt)}
+                          <ButtonBorderWrapper>
+                            <button
+                              className="button"
+                              onClick={handleCancelButtonClick(prompt)}
                             >
-                            Cancel
-                          </button>
-                          <button
-                            className="button"
-                            onClick={handleSaveButtonClick()}
+                              Cancel
+                            </button>
+                          </ButtonBorderWrapper>
+                          <ButtonBorderWrapper>
+                            <button
+                              className="button"
+                              onClick={handleSaveButtonClick()}
+                              >
+                              Save
+                            </button>
+                          </ButtonBorderWrapper>
+                          <ButtonBorderWrapper>
+                            <button
+                              className="button"
+                              onClick={handleDeleteSavedPrompt(prompt)}
                             >
-                            Save
-                          </button>
-                          <button
-                            className="button"
-                            onClick={handleDeleteSavedPrompt(prompt)}
-                          >
-                            Delete
-                          </button>
+                              Delete
+                            </button>
+                          </ButtonBorderWrapper>
                         </>
                       }
                     </div>

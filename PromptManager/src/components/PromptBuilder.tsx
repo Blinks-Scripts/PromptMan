@@ -2,6 +2,7 @@ import React from "react";
 import { Prompt } from "../popup/PopupApp";
 import PromptBuilderList from "./PromptBuilderList";
 import type { PromptBuilderMethods } from "../models/PromptRowMethods";
+import { ButtonBorderWrapper } from "./ButtonBorderWrapper";
 
 export const PromptBuilder = ({prompts, setPrompts, handlePromptAction}: {prompts: Prompt[], setPrompts: React.Dispatch<React.SetStateAction<Prompt[]>>, handlePromptAction: (method: PromptBuilderMethods, prompt?: Prompt) => (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => void}) => {
   return (
@@ -19,27 +20,33 @@ export const PromptBuilder = ({prompts, setPrompts, handlePromptAction}: {prompt
             />
           }
           <div className="row" style={{padding: "0.5rem"}}>
-            <button
-              className="button"
-              onClick={handlePromptAction("copy")}
-              disabled={prompts.length === 0}
-            >
-              Copy Prompt Builder
-            </button>
-            <button
-              className="button"
-              onClick={handlePromptAction("xfer-testing-a")}
-              disabled={prompts.length === 0}
-            >
-              Copy to A Testing
-            </button>
-            <button
-              className="button"
-              onClick={handlePromptAction("xfer-testing-b")}
-              disabled={prompts.length === 0}
-            >
-              Copy to B Testing
-            </button>
+            <ButtonBorderWrapper>
+              <button
+                className="button"
+                onClick={handlePromptAction("copy")}
+                disabled={prompts.length === 0}
+              >
+                Copy Prompt Builder
+              </button>
+            </ButtonBorderWrapper>
+            <ButtonBorderWrapper>
+              <button
+                className="button"
+                onClick={handlePromptAction("xfer-testing-a")}
+                disabled={prompts.length === 0}
+              >
+                Copy to A Testing
+              </button>
+            </ButtonBorderWrapper>
+            <ButtonBorderWrapper>
+              <button
+                className="button"
+                onClick={handlePromptAction("xfer-testing-b")}
+                disabled={prompts.length === 0}
+              >
+                Copy to B Testing
+              </button>
+            </ButtonBorderWrapper>
           </div>
         </div>
       </div>

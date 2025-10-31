@@ -1,4 +1,5 @@
 import tinycolor from 'tinycolor2';
+import cssVariables from '../styles.css';
 
 export type ThemeSpec = {
   primary: string;
@@ -7,12 +8,43 @@ export type ThemeSpec = {
   dark?: boolean;
 };
 
-export const defaultTheme: ThemeSpec = {
-  primary: '#0057ff',
-  secondary: '#ffb703',
-  accent: '#06d6a0',
-  dark: false
+interface CSSVariablesv {
+  '--primary-color': string;
+  '--primary-foreground': string;
+  '--primary-gradient': string;
+  '--secondary-color': string;
+  '--secondary-foreground': string;
+  '--secondary-gradient': string;
+  '--accent-color': string;
+  '--accent-foreground': string;
+  '--accent-gradient': string;
+}
+
+/*
+styles.css example:
+
+:root {
+  --color-primary: #5683d1;
+  --color-primary-opacity: rgba(86, 131, 209, 0.5);
+  --color-primary-foreground: #dddddd;
+  --color-primary-transition-color: #4468f7;
+...
+
+@param cssVariables is the stles.css file import
+*/
+
+export const getThemeFromCSS = (): ThemeSpec => {
+  const root = getComputedStyle(document.documentElement);
+
+  return {
+    primary: root.getPropertyValue('--color-primary').trim() || '#00f',
+    secondary: root.getPropertyValue('--color-secondary').trim() || '#00f',
+    accent: root.getPropertyValue('--color-accent').trim() || '#00f',
+    dark: false,
+  };
 };
+
+export const defaultTheme = getThemeFromCSS();
 
 // pick readable text color against background using luminance
 export function readableTextColor(bgHex: string): string {

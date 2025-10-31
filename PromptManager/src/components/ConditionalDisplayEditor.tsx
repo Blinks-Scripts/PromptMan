@@ -3,6 +3,7 @@ import { Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
 import { onDoubleClick } from '../utilities/onDoubleClick';
 import type { PromptBuilderMethods, SavedPromptRowMethods } from '../models/PromptRowMethods';
 import { roleIcons } from '../models/RoleIcons';
+import { ButtonBorderWrapper } from './ButtonBorderWrapper';
 
 export const ConditionalDisplayEditor = ({prompt, tempPrompt, setTempPrompt, handleAction}: {prompt: Prompt, tempPrompt: Prompt, setTempPrompt: (prompt: Prompt) => void, handleAction: (method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => void}) => {
 
@@ -27,24 +28,30 @@ export const ConditionalDisplayEditor = ({prompt, tempPrompt, setTempPrompt, han
         prompt.editing &&
         <div className="column">
           <div className="pb-row-buttons-container">
-            <button
-              className={`button ${tempPrompt.role === "system" ? "radio-selection" : ""}`}
-              onClick={handleSetRole("system")}
-            >
-              System
-            </button>
-            <button
-              className={`button ${tempPrompt.role === "assistant" ? "radio-selection" : ""}`}
-              onClick={handleSetRole("assistant")}
-            >
-              Assistant
-            </button>
-            <button
-              className={`button ${tempPrompt.role === "user" ? "radio-selection" : ""}`}
-              onClick={handleSetRole("user")}
-            >
-              User
-            </button>
+            <ButtonBorderWrapper>
+              <button
+                className={`button ${tempPrompt.role === "system" ? "radio-selection" : ""}`}
+                onClick={handleSetRole("system")}
+              >
+                System
+              </button>
+            </ButtonBorderWrapper>
+            <ButtonBorderWrapper>
+              <button
+                className={`button ${tempPrompt.role === "assistant" ? "radio-selection" : ""}`}
+                onClick={handleSetRole("assistant")}
+              >
+                Assistant
+              </button>
+            </ButtonBorderWrapper>
+            <ButtonBorderWrapper>
+              <button
+                className={`button ${tempPrompt.role === "user" ? "radio-selection" : ""}`}
+                onClick={handleSetRole("user")}
+              >
+                User
+              </button>
+            </ButtonBorderWrapper>
           </div>
           <textarea
             className="pb-text-input"

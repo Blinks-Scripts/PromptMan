@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Papa from "papaparse";
+import { ButtonBorderWrapper } from "./ButtonBorderWrapper";
 
 export const CSVImporter = ({data, handleSetData}: {data: any, handleSetData: (data: any) => void}) => {
 
@@ -26,12 +27,14 @@ export const CSVImporter = ({data, handleSetData}: {data: any, handleSetData: (d
 
   return (
     <div className="p-4">
+      <ButtonBorderWrapper>
       <button
         className="button"
         onClick={handleButtonClick}
       >
         Import CSV file
       </button>
+      </ButtonBorderWrapper>
     </div>
   );
 };
