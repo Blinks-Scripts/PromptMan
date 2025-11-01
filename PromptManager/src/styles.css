@@ -375,6 +375,7 @@ body, main {
   align-items:center;
   gap:8px;
   padding:8px;
+  margin: 0.4rem; /* slightly less margin than feature-container for perceived alignment */
   background: var(--color-primary-gradient);
   color: var(--color-primary-foreground);
   border-radius: 1rem;
@@ -420,9 +421,14 @@ body, main {
 .feature-container.prompt-library {
   height: 100%;
 }
+
 .library-display {
   height: 100%;
 }
+.prompt-title-row {
+  justify-content: space-between;
+}
+
 .feature-container.prompt-search {
 }
 .search-display {

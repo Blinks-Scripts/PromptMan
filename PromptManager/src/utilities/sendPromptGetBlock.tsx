@@ -10,7 +10,7 @@ import { PreparedPrompt, Prompt } from '../popup/PopupApp';
  * @param endpoint
  * @param streamSetter
  */
-export const sendPromptGetBlock = async (prompt: PreparedPrompt, model: string, endpoint: any) => {
+export const sendPromptGetBlock = async (prompt: PreparedPrompt, model: string, endpoint: any, token?: string) => {
     // must pass 'null' to bypass a default prompt
     const systemPrompt = prompt.systemPrompt
       ? prompt.systemPrompt
@@ -33,13 +33,14 @@ export const sendPromptGetBlock = async (prompt: PreparedPrompt, model: string, 
         { role: "user",       content: prompt.prompt}
       ],
       temperature: 0.7,
-      max_tokens: -1,
+      max_tokens: 500,
       stream: false
     }
     try {
       const response = await fetch(endpoint.url, {
         method: 'POST',
         headers: {
+          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(payload)

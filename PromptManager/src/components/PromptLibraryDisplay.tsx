@@ -131,13 +131,13 @@ export const PromptLibraryDisplay = ({
                     width: "100%",
                   }}
                 >
-                  <div className="row">
+                  <div className="row prompt-title-row">
                     <div style={{ fontWeight: "bold", fontSize: "1.2rem" }} className="pl-label">
                       {prompt.title}
                     </div>
                     {
                       !prompt.editing &&
-                      <div style={{display: "flex", width: "100%", justifyContent: "flex-end" }}>
+                      <div style={{display: "flex", width: "max-content", justifyContent: "flex-end" }}>
                         <ButtonBorderWrapper>
                           <button
                             className="button"

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { PreparedPrompt, Prompt, PromptCategory, promptCategories } from '../popup/PopupApp';
 import PromptBuilderList from './PromptBuilderList';
 import { sendPromptGetStream } from '../utilities/sendPromptGetStream';
-import { endpoints } from '../models/Endpoints';
+import { AIProvider, AIProviders, endpoints } from '../models/Endpoints';
 import { sendPromptGetBlock } from '../utilities/sendPromptGetBlock';
 import type { PromptBuilderMethods } from '../models/PromptRowMethods';
 import { ModelsResponse } from '../models/LMStudioTypes';
@@ -12,18 +12,12 @@ import crypto from "crypto";
 import { safeUUID } from '../utilities/safeUUID';
 import { ButtonBorderWrapper } from './ButtonBorderWrapper';
 
-const AIProviders = [
-  "openai",
-  "anthropic",
-  "google",
-  "LM Studio"
-] as const;
-export type AIProvider = typeof AIProviders[number];
+const TOKEN = process.env.REACT_APP_OPEN_AI_KEY;
 
 const getLMStudioModels = async () => {
   try {
-    const response = await fetch(endpoints.lmStudio.models.url, {
-      method: endpoints.lmStudio.models.method,
+    const response = await fetch(endpoints["LM Studio"].models.url, {
+      method: endpoints["LM Studio"].models.method,
       headers: {
         'Content-Type': 'application/json'
       },
@@ -41,8 +35,56 @@ const getLMStudioModels = async () => {
 
   } catch (error) {
     console.error('Error:', error);
-    return [];
+    return [] as ModelsResponse[];
   }
+}
+
+const getOpenAIModels = async (token: string) => {
+  try {
+    const response = await fetch(endpoints["OpenAI"].models.url, {
+      method: endpoints["OpenAI"].models.method,
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+    });
+    if (!response.ok ) {
+      throw new Error('Network response was not ok');
+    }
+    if (!response.body) {
+      throw new Error('No response body');
+    }
+    const data = await response.json();
+    console.log(data);
+    console.log(data.data);
+    return data.data as ModelsResponse[];
+
+  } catch (error) {
+    console.error('Error:', error);
+    return [] as ModelsResponse[];
+  }
+}
+
+export const AIProviderSelection = ({aiProviders, aiProvider, handleSetAiProvider, side}: {aiProviders: AIProvider[], aiProvider: AIProvider, handleSetAiProvider: (side: "a" | "b") => (e: React.ChangeEvent<HTMLSelectElement>) => void, side: "a" | "b"}) => {
+  return (
+    <div>
+      <label className='feature-label' htmlFor="model">Select Provider</label>
+      <ButtonBorderWrapper>
+        <select className="button" id="model" value={aiProvider} onChange={handleSetAiProvider(side)}>
+          {aiProviders.map((provider) => (
+            <option key={provider} value={provider}>{provider}</option>
+          ))}
+        </select>
+      </ButtonBorderWrapper>
+      {
+        aiProvider === "OpenAI" &&
+        <div>
+          <label className='feature-label' htmlFor="model">API Key</label>
+          <input type="text" id="model" value={TOKEN} onChange={(e) => {}} />
+        </div>
+      }
+    </div>
+  )
 }
 
 export const AISelection = ({aiModels, aiSelection, setAiSelection}: {aiModels: ModelsResponse[], aiSelection: {provider: AIProvider, model: string}, setAiSelection: (aiSelection: {provider: AIProvider, model: string}) => void}) => {
@@ -115,7 +157,12 @@ export function PromptTesting(
     handleCopyPromptBuilder: (list: Prompt[]) => (e: React.MouseEvent<HTMLButtonElement>) => void
   }) {
 
-  const [aiModels, setAiModels] = useState<ModelsResponse[]>([]);
+  const [aiProviderA, setAiProviderA] = useState<AIProvider>("OpenAI");
+  const [aiProviderB, setAiProviderB] = useState<AIProvider>("OpenAI");
+
+
+  const [aiModelsA, setAiModelsA] = useState<ModelsResponse[]>([]);
+  const [aiModelsB, setAiModelsB] = useState<ModelsResponse[]>([]);
 
   const [abTesting, setAbTesting] = React.useState(false);
 
@@ -143,29 +190,56 @@ export function PromptTesting(
       editing: false,
       isEdited: false
     }
-    const output = await sendPromptGetBlock(preparedPrompt, aiSelectionA.model, endpoints.lmStudio.default);
+    const output = await sendPromptGetBlock(preparedPrompt, aiSelectionA.model, endpoints[aiSelectionA.provider as AIProvider].default, TOKEN as string);
     return output;
   }
 
+  const getModels = async (aiProvider: AIProvider) => {
+    if (aiProvider === "LM Studio") {
+      return await getLMStudioModels();
+    } else if ( aiProvider === "OpenAI" ) {
+      return await getOpenAIModels(TOKEN as string);
+    }
+  }
+
+  const getAndSetAModels = async () => {
+    const aiModelsA = await getModels(aiProviderA);
+    setAiModelsA(aiModelsA ?? []);
+  };
+
+  const getAndSetBModels = async () => {
+    const aiModelsB = await getModels(aiProviderB);
+    setAiModelsB(aiModelsB ?? []);
+  };
+
   useEffect(() => {
-    (async () => {
-      const aiModels = await getLMStudioModels();
-      setAiModels(aiModels);
-    })();
+    getAndSetAModels();
+    getAndSetBModels();
   }, []);
 
   useEffect(() => {
-    if ( aiModels.length > 0 ) {
-      setAiSelectionA({provider: "LM Studio", model: aiModels[0].id});
-      setAiSelectionB({provider: "LM Studio", model: aiModels[0].id})
+    if ( aiModelsA.length > 0 ) {
+      setAiSelectionA({provider: aiProviderA, model: aiModelsA[0].id});
     }
-  }, [aiModels]);
+  }, [aiModelsA]);
 
-  // useEffect(() => {
-  //   if (bPrompt && !abTesting) {
-  //     setAbTesting(true);
-  //   }
-  // },[bPrompt]);
+  useEffect(() => {
+    if ( aiModelsB.length > 0 ) {
+      setAiSelectionB({provider: aiProviderB, model: aiModelsB[0].id});
+    }
+  }, [aiModelsB]);
+
+  useEffect(() => {
+    if ( aiModelsA.length > 0 ) {
+      getAndSetAModels();
+    }
+  }, [aiProviderA]);
+
+  useEffect(() => {
+    if ( aiModelsB.length > 0 ) {
+      getAndSetBModels();
+    }
+  }, [aiProviderB]);
 
   useEffect(() => {
     if (aOutput) {
@@ -194,6 +268,14 @@ export function PromptTesting(
       })
     }
   }, [bOutput]);
+
+  const handleSelectProvider = (side: "a" | "b") =>
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      const provider = e.target.value as AIProvider;
+      console.log("Provider: ", provider);
+      if (side === "a") setAiProviderA(provider);
+      if (side === "b") setAiProviderB(provider);
+    }
 
   const handleAClick = (method: PromptBuilderMethods, prompt: Prompt) =>
     handlePromptBuilderPromptClick(aPrompt, setAPrompt, method, prompt);
@@ -259,14 +341,26 @@ export function PromptTesting(
               </div>
             }
           </div>
+          {/* AI Provider */}
+          <div className="row">
+            <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem"}}>
+              <AIProviderSelection aiProviders={AIProviders as any} aiProvider={aiProviderA} handleSetAiProvider={handleSelectProvider} side="a"/>
+            </div>
+            { abTesting &&
+              <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem"}}>
+                <AIProviderSelection aiProviders={AIProviders as any} aiProvider={aiProviderB} handleSetAiProvider={handleSelectProvider} side="b"/>
+              </div>
+            }
+          </div>
+
           {/* model */}
           <div className="row">
             <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem"}}>
-              <AISelection aiModels={aiModels} aiSelection={aiSelectionA} setAiSelection={setAiSelectionA}/>
+              <AISelection aiModels={aiModelsA} aiSelection={aiSelectionA} setAiSelection={setAiSelectionA}/>
             </div>
             { abTesting &&
               <div className="column" style={{flex: 1,width: "100%", paddingRight: "0rem"}}>
-                <AISelection aiModels={aiModels} aiSelection={aiSelectionB} setAiSelection={setAiSelectionB}/>
+                <AISelection aiModels={aiModelsB} aiSelection={aiSelectionB} setAiSelection={setAiSelectionB}/>
               </div>
             }
           </div>
