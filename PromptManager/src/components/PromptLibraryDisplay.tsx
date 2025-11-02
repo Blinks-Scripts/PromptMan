@@ -1,5 +1,5 @@
 import React from "react";
-import { Prompt, promptCategories, PromptCategory } from "../popup/PopupApp";
+import { pormptCategoryLabels, Prompt, promptCategories, PromptCategory } from "../popup/PopupApp";
 import { CategoryMeta } from "../models/CategoryMeta";
 import type { SavedPromptRowMethods } from "../models/PromptRowMethods";
 import { ConditionalDisplayEditor, ConditionalDisplayEditorUnmanaged } from "./ConditionalDisplayEditor";
@@ -83,6 +83,8 @@ export const PromptLibraryDisplay = ({
           {children}
         </div>
       </div>
+
+      {/* prompt category buttons */}
       <div className="column library-display prompt-list-container">
         <div className="flex-wrap-container">
           {promptCategories.map((category) => {
@@ -95,7 +97,7 @@ export const PromptLibraryDisplay = ({
                   onClick={handleSetCategorySelection(category)}
                 >
                   <div>
-                    {category}
+                    {pormptCategoryLabels[category]}
                   </div>
                 </button>
               </ButtonBorderWrapper>

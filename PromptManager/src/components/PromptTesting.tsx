@@ -321,7 +321,7 @@ export function PromptTesting(
         <div className="column" style={{padding: "0rem"}}>
           {/* input */}
           {stream}
-          <div className="row" style={{alignContent: "flex-start"}}>
+          <div className="row" style={{alignContent: "flex-start", marginRight: "0.5rem"}}>
             <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem"}}>
               <PromptBuilderList
                 prompts={aPrompt}
@@ -331,7 +331,7 @@ export function PromptTesting(
               />
             </div>
             { abTesting &&
-              <div className="column" style={{flex: 1,width: "100%", paddingRight: "0rem"}}>
+              <div className="column" style={{flex: 1,width: "100%", paddingRight: "0.5rem"}}>
                 <PromptBuilderList
                   prompts={bPrompt}
                   setPrompts={setBPrompt}
@@ -343,11 +343,11 @@ export function PromptTesting(
           </div>
           {/* AI Provider */}
           <div className="row">
-            <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem"}}>
+            <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem", paddingRight: "0rem"}}>
               <AIProviderSelection aiProviders={AIProviders as any} aiProvider={aiProviderA} handleSetAiProvider={handleSelectProvider} side="a"/>
             </div>
             { abTesting &&
-              <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem"}}>
+              <div className="column" style={{flex: 1,width: "100%", paddingRight: "0.5rem"}}>
                 <AIProviderSelection aiProviders={AIProviders as any} aiProvider={aiProviderB} handleSetAiProvider={handleSelectProvider} side="b"/>
               </div>
             }
@@ -355,23 +355,23 @@ export function PromptTesting(
 
           {/* model */}
           <div className="row">
-            <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem"}}>
+            <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem", paddingRight: "0rem"}}>
               <AISelection aiModels={aiModelsA} aiSelection={aiSelectionA} setAiSelection={setAiSelectionA}/>
             </div>
             { abTesting &&
-              <div className="column" style={{flex: 1,width: "100%", paddingRight: "0rem"}}>
+              <div className="column" style={{flex: 1,width: "100%", paddingRight: "0.5rem"}}>
                 <AISelection aiModels={aiModelsB} aiSelection={aiSelectionB} setAiSelection={setAiSelectionB}/>
               </div>
             }
           </div>
           <div className="row">
-            <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem"}}>
+            <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem", paddingRight: "0rem"}}>
               <ButtonBorderWrapper>
                 <button className="button" onClick={handleSendClick(aPrompt, setAOutput)}>Send A</button>
               </ButtonBorderWrapper>
             </div>
             { abTesting &&
-              <div className="column" style={{flex: 1,width: "100%", paddingRight: "0rem"}}>
+              <div className="column" style={{flex: 1,width: "100%", paddingRight: "0.5rem"}}>
                 <ButtonBorderWrapper>
                   <button className="button" onClick={handleSendClick(bPrompt, setBOutput)}>Send B</button>
                 </ButtonBorderWrapper>
@@ -381,19 +381,19 @@ export function PromptTesting(
           {/* output */}
           <div className="row">
             <>
-              <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem"}}>
+              <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem", paddingRight: "0rem"}}>
                 {aOutput}
               </div>
             </>
             { abTesting &&
-              <div className="column" style={{flex: 1,width: "100%", paddingRight: "0rem"}}>
+              <div className="column" style={{flex: 1,width: "100%", paddingRight: "0.5rem"}}>
                 {bOutput}
               </div>
             }
           </div>
           {/* controls */}
           <div className="row">
-            <div className="column">
+            <div className="column" style={{paddingLeft: "0rem", paddingRight: "0rem"}}>
               <ButtonBorderWrapper>
                 <button
                   className="button"
@@ -405,14 +405,14 @@ export function PromptTesting(
                 </button>
               </ButtonBorderWrapper>
             </div>
-            <div className="column">
+            <div className="column" style={{flex: 1, width: "100%", paddingRight: "0.5rem"}}>
               <ButtonBorderWrapper>
                 <button
                   className="button"
                   onClick={
                     captureOutputLog()
                   }
-                >
+                  >
                   Get Log
                 </button>
               </ButtonBorderWrapper>

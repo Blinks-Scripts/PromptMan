@@ -4,29 +4,32 @@ import PromptBuilderList from "./PromptBuilderList";
 import type { PromptBuilderMethods } from "../models/PromptRowMethods";
 import { ButtonBorderWrapper } from "./ButtonBorderWrapper";
 
-export const PromptBuilder = ({prompts, setPrompts, handlePromptAction}: {prompts: Prompt[], setPrompts: React.Dispatch<React.SetStateAction<Prompt[]>>, handlePromptAction: (method: PromptBuilderMethods, prompt?: Prompt) => (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => void}) => {
+export const PromptBuilder = ({children, prompts, setPrompts, handlePromptAction}: {children: React.ReactNode, prompts: Prompt[], setPrompts: React.Dispatch<React.SetStateAction<Prompt[]>>, handlePromptAction: (method: PromptBuilderMethods, prompt?: Prompt) => (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => void}) => {
   return (
     <div className="feature-container prompt-builder">
+      {children}
       <div className="builder-display prompt-list-container">
         <div className="pb-label">Prompt Builder</div>
         <div className="column">
-          {
-            prompts.length > 0 &&
-            <PromptBuilderList
-              prompts={prompts}
-              setPrompts={setPrompts}
-              handlePromptBuilderPromptClick={handlePromptAction}
-              idStr={"pb-main"}
-            />
-          }
-          <div className="row" style={{padding: "0.5rem"}}>
+          <div style={{marginRight: "1rem"}}>
+            {
+              prompts.length > 0 &&
+              <PromptBuilderList
+                prompts={prompts}
+                setPrompts={setPrompts}
+                handlePromptBuilderPromptClick={handlePromptAction}
+                idStr={"pb-main"}
+              />
+            }
+          </div>
+          <div className="row" style={{display: "flex", flexDirection: "row-reverse", flexWrap: "wrap-reverse", padding: "0.5rem"}}>
             <ButtonBorderWrapper>
               <button
                 className="button"
-                onClick={handlePromptAction("copy")}
+                onClick={handlePromptAction("xfer-testing-b")}
                 disabled={prompts.length === 0}
               >
-                Copy Prompt Builder
+                Copy to B Testing
               </button>
             </ButtonBorderWrapper>
             <ButtonBorderWrapper>
@@ -41,10 +44,10 @@ export const PromptBuilder = ({prompts, setPrompts, handlePromptAction}: {prompt
             <ButtonBorderWrapper>
               <button
                 className="button"
-                onClick={handlePromptAction("xfer-testing-b")}
+                onClick={handlePromptAction("copy")}
                 disabled={prompts.length === 0}
               >
-                Copy to B Testing
+                Copy Prompt Builder
               </button>
             </ButtonBorderWrapper>
           </div>

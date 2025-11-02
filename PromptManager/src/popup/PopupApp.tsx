@@ -45,9 +45,25 @@ export const promptCategories =[
   "inputSample",
   "outputSample",
   "builderPrompts",
-  "search"
+  "search" // i dont think this is needed anymore
 ] as const;
 export type PromptCategory = typeof promptCategories[number];
+
+export const pormptCategoryLabels = {
+  basicPrompts: "Basic",
+  personalityPrompts: "Personality",
+  intentPrompts: "Intent",
+  tonePrompts: "Tone",
+  etiquettePrompts: "Etiquette",
+  delimiters: "Delimiters",
+  audiencePrompts: "Audience",
+  formattingPrompts: "Formatting",
+  procedurePrompts: "Procedure",
+  inputSample: "Input Sample",
+  outputSample: "Output Sample",
+  builderPrompts: "Builder",
+  search: "Search"
+}
 
 
 const promptKeys = [
@@ -673,87 +689,35 @@ export function PopupApp() {
 
 
   return (
-    <div className="container">
+    <div className="container" style={{padding: 0}}>
       <div className="column">
         <TitleHeader/>
-        <div className="feature-container prompt-input">
-          {/* new prompt */}
-          <label className="feature-label" htmlFor="prompt-input-main">
-            New Prompt
-          </label>
-          <div className="row">
-            <textarea
-              id="prompt-input-main"
-              className="mp-text-input"
-              placeholder="Enter prompt..."
-              value={inputs.mainPrompt}
-              onChange={handleSetInput("mainPrompt")}
-            />
-            <div className="column" style={{ width: "min-content",alignItems: "flex-end" }}>
-              <label htmlFor="prompt-input-category">
-                Category
-              </label>
-                <ButtonBorderWrapper >
-                  <select
-                    id="prompt-input-category"
-                    value={inputCategorySelection}
-                    className="button"
-                    onChange={handleSetInputCategorySelection()}
-                    >
-                    {promptCategories.map((category) => {
-                      return (
-                        <option key={category} value={category}>
-                          {category}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </ButtonBorderWrapper>
-              <ButtonBorderWrapper>
-                <button
-                  className="button"
-                  onClick={handleCapturePrompt("mainPrompt", inputCategorySelection)}
-                >
-                  Save Prompt
-                </button>
-              </ButtonBorderWrapper>
-            </div>
-          </div>
-        </div>
-
         {/* prompt search */}
-        <div className="feature-container prompt-search">
-          {
-            !searchFieldOpen &&
-            <ButtonBorderWrapper>
-              <button className="button" onClick={handleOpenSearchField} >
-                Search
-              </button>
-            </ButtonBorderWrapper>
-          }
-          {
-            searchFieldOpen &&
-            <>
-              <SearchField
-                handleSearch={handleSetSearchTerm()}
-              />
-              <ButtonBorderWrapper>
-                <button className="button" onClick={handleCloseSearchField} >
-                  Close Search
-                </button>
-              </ButtonBorderWrapper>
-              <PromptSearchDisplay
-                prompts={filteredPrompts}
-                categorySelection={categorySelectionMemo}
-                handleAddPromptToBuilder={handleAddPromptToBuilder}
-                handleEditSavedPrompt={handleSavedPromptAction}
-                handleDeleteSavedPrompt={handleDeleteSavedPrompt}
-                handlePromptAction={handleSavedPromptAction}
-              />
-            </>
-          }
-        </div>
-
+        { searchFieldOpen &&
+          <div className="feature-container prompt-search">
+            {
+              searchFieldOpen &&
+              <>
+                <SearchField
+                  handleSearch={handleSetSearchTerm()}
+                />
+                <ButtonBorderWrapper>
+                  <button className="button" onClick={handleCloseSearchField} >
+                    Close Search
+                  </button>
+                </ButtonBorderWrapper>
+                <PromptSearchDisplay
+                  prompts={filteredPrompts}
+                  categorySelection={categorySelectionMemo}
+                  handleAddPromptToBuilder={handleAddPromptToBuilder}
+                  handleEditSavedPrompt={handleSavedPromptAction}
+                  handleDeleteSavedPrompt={handleDeleteSavedPrompt}
+                  handlePromptAction={handleSavedPromptAction}
+                />
+              </>
+            }
+          </div>
+        }
         {/* prompt library - selected category */}
         {
           !searchFieldOpen &&
@@ -768,10 +732,17 @@ export function PopupApp() {
             handleSetCategorySelection={handleSetCategorySelection}
           >
             <div className="row" style={{justifyContent: "flex-start"}}>
+              {
+                !searchFieldOpen &&
+                <ButtonBorderWrapper>
+                  <button className="button" onClick={handleOpenSearchField} >
+                    Search
+                  </button>
+                </ButtonBorderWrapper>
+              }
               <CSVImporter {...{data: fileData, handleSetData: handleSetFileData}}/>
               <CSVExporter {...{data: savedPrompts}}/>
             </div>
-            {/* prompt category buttons */}
           </PromptLibraryDisplay>
         }
       </div>
@@ -784,7 +755,52 @@ export function PopupApp() {
           prompts={mainPromptBuilderList}
           setPrompts={setMainPromptBuilderList}
           handlePromptAction={handleMainPromptBuilderAction}
-        />
+        >
+          <>
+            {/* new prompt */}
+            <label className="feature-label" htmlFor="prompt-input-main">
+              New Prompt
+            </label>
+            <div className="row">
+              <textarea
+                id="prompt-input-main"
+                className="mp-text-input"
+                placeholder="Enter prompt..."
+                value={inputs.mainPrompt}
+                onChange={handleSetInput("mainPrompt")}
+              />
+              <div className="column" style={{ width: "25%", alignItems: "flex-end" }}>
+                <label htmlFor="prompt-input-category">
+                  Category
+                </label>
+                  <ButtonBorderWrapper >
+                    <select
+                      id="prompt-input-category"
+                      value={inputCategorySelection}
+                      className="button"
+                      onChange={handleSetInputCategorySelection()}
+                      >
+                      {promptCategories.map((category) => {
+                        return (
+                          <option key={category} value={category}>
+                            {category}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </ButtonBorderWrapper>
+                <ButtonBorderWrapper>
+                  <button
+                    className="button"
+                    onClick={handleCapturePrompt("mainPrompt", inputCategorySelection)}
+                  >
+                    Save Prompt
+                  </button>
+                </ButtonBorderWrapper>
+              </div>
+            </div>
+          </>
+        </PromptBuilder>
 
         { /* prompt testing */}
         <PromptTesting
