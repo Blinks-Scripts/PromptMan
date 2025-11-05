@@ -11,6 +11,8 @@ import { ModelsResponse } from '../models/LMStudioTypes';
 import crypto from "crypto";
 import { safeUUID } from '../utilities/safeUUID';
 import { ButtonBorderWrapper } from './ButtonBorderWrapper';
+import { CompletionOptions, maxCompletionTokensRange, MaxCompletionTokensValue, ReasoningEffortLevel, reasoningEffortLevels, temperatureRange, TemperatureValue, VerbosityLevel, verbosityLevels } from '../models/CompletionOptionType';
+import { handleSendChatCompletion } from '../utilities/handleSendChatCompletion';
 
 const TOKEN = process.env.REACT_APP_OPEN_AI_KEY;
 
@@ -77,6 +79,7 @@ export const AIProviderSelection = ({aiProviders, aiProvider, handleSetAiProvide
         </select>
       </ButtonBorderWrapper>
       {
+        false &&
         aiProvider === "OpenAI" &&
         <div>
           <label className='feature-label' htmlFor="model">API Key</label>
@@ -145,6 +148,187 @@ ${(() => {
   return log;
 }
 
+export const Slider = ({ min, max, step, onChange, initialValue }: { min: number; max: number; step: number; onChange?: (value: number) => void; initialValue?: number }) => {
+  const [value, setValue] = useState(initialValue ?? min);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log("Slider value: ", e.target.value);
+    const newValue = Number(e.target.value);
+    setValue(newValue);
+    onChange?.(newValue);
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={handleChange}
+        style={{
+          width: '100%',
+          cursor: 'pointer',
+          accentColor: '#007bff',
+        }}
+      />
+      <div style={{ textAlign: 'center', marginTop: 4, fontSize: 14 }}>
+        {value}
+      </div>
+    </div>
+  );
+}
+
+export function DiscreteSlider({ values, onChange, initialIndex = 0 }: { values: string[], onChange?: (value: string) => void, initialIndex?: number }) {
+  const [index, setIndex] = useState(initialIndex);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newIndex = Number(e.target.value);
+    setIndex(newIndex);
+    onChange?.(values[newIndex]);
+  };
+
+  return (
+    <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+    }}>
+      <input
+        type="range"
+        min={0}
+        max={values.length - 1}
+        step={1}
+        value={index}
+        onChange={handleChange}
+        style={{
+          width: '100%',
+          cursor: 'pointer',
+          accentColor: '#007bff',
+        }}
+      />
+      <div style={{ marginTop: 8, fontSize: 14 }}>
+        {values[index]}
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          width: '100%',
+          fontSize: 12,
+          color: '#666',
+        }}
+      >
+        {values.map((v, i) => {
+          if (i % 2 === 1 && i !== values.length - 1) return null;
+          return (
+            <span key={i} style={{ flex: 1, transform: "rotate(-75deg)" }}>{v}</span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function SegmentedSelector({ options, onChange, initialValue }: { options: string[], onChange?: (value: string) => void, initialValue?: string }) {
+  const [selected, setSelected] = useState(initialValue ?? options[0]);
+
+  const handleSelect = (value: string) => {
+    setSelected(value);
+    onChange?.(value);
+  };
+
+  return (
+    <div
+      style={{
+        display: 'inline-flex',
+        border: '1px solid #ccc',
+        borderRadius: '8px',
+        overflow: 'hidden',
+        background: '#f8f8f8',
+      }}
+    >
+      {options.map((opt) => {
+        const isActive = opt === selected;
+        return (
+          <button
+            key={opt}
+            onClick={() => handleSelect(opt)}
+            style={{
+              flex: 1,
+              padding: '6px 12px',
+              border: 'none',
+              background: isActive ? '#007bff' : 'transparent',
+              color: isActive ? '#fff' : '#333',
+              cursor: 'pointer',
+              fontSize: 14,
+              transition: 'background 0.2s, color 0.2s',
+            }}
+          >
+            {opt}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+
+export const TemperatureSlider = ({options, handleSetOptions}: {options: CompletionOptions, handleSetOptions: (options: Partial<CompletionOptions>) => void}) => {
+  return (
+    <div>
+      <label className='feature-label' htmlFor="temperature">Temperature</label>
+      <Slider min={temperatureRange[0]} max={temperatureRange[temperatureRange.length - 1]} step={0.1} onChange={(temp) => handleSetOptions({temperature: temp as TemperatureValue})} initialValue={options.temperature} />
+    </div>
+  );
+}
+
+export const MaxTokensSlider = ({options, handleSetOptions}: {options: CompletionOptions, handleSetOptions: (options: Partial<CompletionOptions>) => void}) => {
+  const handleOnChange = (tokens: string) => {
+    const tokensInt = parseInt(tokens) as MaxCompletionTokensValue;
+    handleSetOptions({max_completion_tokens: tokensInt});
+  };
+  return (
+    <div className="max0token-slider-container" style={{ width: "100%"}}>
+      <label className='feature-label' htmlFor="max_completion_tokens">Max Completion Tokens</label>
+      <DiscreteSlider values={maxCompletionTokensRange.map((v) => v.toString())} onChange={handleOnChange} />
+    </div>
+  );
+}
+
+const VerbositySelector = ({options, handleSetOptions}: {options: CompletionOptions, handleSetOptions: (options: Partial<CompletionOptions>) => void}) => {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <label className='feature-label' htmlFor="verbosity">Verbosity</label>
+      <SegmentedSelector options={verbosityLevels.map((v) => v.toString())} onChange={(value) => handleSetOptions({verbosity: value as VerbosityLevel})} />
+    </div>
+  );
+}
+
+const ReasoningEffortSelector = ({options, handleSetOptions}: {options: CompletionOptions, handleSetOptions: (options: Partial<CompletionOptions>) => void}) => {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <label className='feature-label' htmlFor="reasoning_effort">Reasoning Effort</label>
+      <SegmentedSelector options={reasoningEffortLevels.map((v) => v.toString())} onChange={(value) => handleSetOptions({reasoning_effort: value as ReasoningEffortLevel})} />
+    </div>
+  );
+}
+
+export const CompletionOptionControls = ({options, handleSetOptions }: {options: CompletionOptions, handleSetOptions: (options: Partial<CompletionOptions>) => void}) => {
+
+  return (
+    <div className="column">
+      <TemperatureSlider options={options} handleSetOptions={handleSetOptions} />
+      <MaxTokensSlider options={options} handleSetOptions={handleSetOptions} />
+      <div style={{ display: "flex", marginTop: "1rem", flexDirection: "row", flexWrap: "wrap", gap: "1rem", justifyContent: "space-between" }}>
+        <VerbositySelector options={options} handleSetOptions={handleSetOptions} />
+        <ReasoningEffortSelector options={options} handleSetOptions={handleSetOptions} />
+      </div>
+    </div>
+  )
+}
+
 export function PromptTesting(
   {savedPrompts, prompts, aPrompt, setAPrompt, bPrompt, setBPrompt, handlePromptBuilderPromptClick, handleCopyPromptBuilder}: {
     savedPrompts: {[K in PromptCategory]: Prompt[]},
@@ -160,7 +344,6 @@ export function PromptTesting(
   const [aiProviderA, setAiProviderA] = useState<AIProvider>("OpenAI");
   const [aiProviderB, setAiProviderB] = useState<AIProvider>("OpenAI");
 
-
   const [aiModelsA, setAiModelsA] = useState<ModelsResponse[]>([]);
   const [aiModelsB, setAiModelsB] = useState<ModelsResponse[]>([]);
 
@@ -169,16 +352,40 @@ export function PromptTesting(
   const [aiSelectionA, setAiSelectionA] = React.useState({provider: "openai" as AIProvider, model: "gpt-3.5-turbo"});
   const [aiSelectionB, setAiSelectionB] = React.useState({provider: "openai" as AIProvider, model: "gpt-3.5-turbo"});
 
+  const [completionOptionsA, setCompletionOptionsA] = React.useState<CompletionOptions>({
+    temperature: 0.7,
+    max_completion_tokens: 500,
+    top_p: 0.1,
+    verbosity: "medium",
+    reasoning_effort: "low"
+  });
+  const [completionOptionsB, setCompletionOptionsB] = React.useState<CompletionOptions>({
+    temperature: 0.7,
+    max_completion_tokens: 500,
+    top_p: 0.1,
+    verbosity: "medium",
+    reasoning_effort: "low"
+  });
+
   const [aOutput, setAOutput] = React.useState("");
   const [bOutput, setBOutput] = React.useState("");
+
   const [aOutputPrompt, setAOutputPrompt] = React.useState<Prompt>({} as Prompt);
   const [bOutputPrompt, setBOutputPrompt] = React.useState<Prompt>({} as Prompt);
 
 
   const [stream, setStream] = React.useState<any>([]);
 
+  const handletSetCompletionOptionsA = (optionsPatch: Partial<CompletionOptions>) => {
+    console.log("optionsPatch: ", optionsPatch);
+    setCompletionOptionsA({...completionOptionsA, ...optionsPatch});
+  }
 
-  const handleSendPrompt = async (promptList: Prompt[]) => {
+  const handleSetCompletionOptionsB = (optionsPatch: Partial<CompletionOptions>) => {
+    setCompletionOptionsB({...completionOptionsB, ...optionsPatch});
+  }
+
+  const handleSendPrompt = async (promptList: Prompt[], side: "a" | "b") => {
     const {userPrompt, systemPrompt, assistantPrompt} = makePromptString(promptList);
     const preparedPrompt: PreparedPrompt = {
       prompt: userPrompt,
@@ -190,8 +397,13 @@ export function PromptTesting(
       editing: false,
       isEdited: false
     }
-    const output = await sendPromptGetBlock(preparedPrompt, aiSelectionA.model, endpoints[aiSelectionA.provider as AIProvider].default, TOKEN as string);
-    return output;
+    if ( side === "a" ) {
+      const output = await handleSendChatCompletion(preparedPrompt, aiSelectionA.model, endpoints[aiSelectionA.provider as AIProvider].default, completionOptionsA, TOKEN as string);
+      return output;
+    } else {
+      const output = await handleSendChatCompletion(preparedPrompt, aiSelectionB.model, endpoints[aiSelectionB.provider as AIProvider].default, completionOptionsB, TOKEN as string);
+      return output;
+    }
   }
 
   const getModels = async (aiProvider: AIProvider) => {
@@ -269,6 +481,10 @@ export function PromptTesting(
     }
   }, [bOutput]);
 
+  useEffect(() => {
+    console.log("completionOptionsA.temperature: ", completionOptionsA.temperature);
+  }, [completionOptionsA.temperature]);
+
   const handleSelectProvider = (side: "a" | "b") =>
     (e: React.ChangeEvent<HTMLSelectElement>) => {
       const provider = e.target.value as AIProvider;
@@ -280,8 +496,8 @@ export function PromptTesting(
   const handleAClick = (method: PromptBuilderMethods, prompt: Prompt) =>
     handlePromptBuilderPromptClick(aPrompt, setAPrompt, method, prompt);
 
-  const handleSendClick = (prompt: Prompt[], outputSetter: React.Dispatch<React.SetStateAction<string>>) => async (e: React.MouseEvent<HTMLButtonElement>) => {
-    const output = await handleSendPrompt(prompt);
+  const handleSendClick = (prompt: Prompt[], outputSetter: React.Dispatch<React.SetStateAction<string>>, side: "a" | "b") => async (e: React.MouseEvent<HTMLButtonElement>) => {
+    const output = await handleSendPrompt(prompt, side);
     outputSetter(output);
   }
 
@@ -367,17 +583,26 @@ export function PromptTesting(
           <div className="row">
             <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem", paddingRight: "0rem"}}>
               <ButtonBorderWrapper>
-                <button className="button" onClick={handleSendClick(aPrompt, setAOutput)}>Send A</button>
+                <button className="button" onClick={handleSendClick(aPrompt, setAOutput, "a")}>Send A</button>
               </ButtonBorderWrapper>
             </div>
             { abTesting &&
               <div className="column" style={{flex: 1,width: "100%", paddingRight: "0.5rem"}}>
                 <ButtonBorderWrapper>
-                  <button className="button" onClick={handleSendClick(bPrompt, setBOutput)}>Send B</button>
+                  <button className="button" onClick={handleSendClick(bPrompt, setBOutput, "b")}>Send B</button>
                 </ButtonBorderWrapper>
               </div>
             }
           </div>
+
+          <div className="row">
+            <CompletionOptionControls options={completionOptionsA} handleSetOptions={handletSetCompletionOptionsA}/>
+            {
+              abTesting &&
+              <CompletionOptionControls options={completionOptionsB} handleSetOptions={handleSetCompletionOptionsB}/>
+            }
+          </div>
+
           {/* output */}
           <div className="row">
             <>

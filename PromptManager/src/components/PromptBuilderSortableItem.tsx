@@ -63,7 +63,7 @@ export function PromptBuilderSortableItem({ prompt, setPrompt, handlePromptBuild
             prompt.editing &&
             <ButtonBorderWrapper>
               <button
-                className="pb-row-button"
+                className="button"
                 onClick={handleSaveTempPrompt}
               >
                 Save

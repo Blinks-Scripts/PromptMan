@@ -1,20 +1,22 @@
 :root {
-  --color-primary: #5683d1;
+  --color-main-bg-base: #003859e3;
+  --color-primary: #a04f0e;
   --color-primary-opacity: rgba(86, 131, 209, 0.5);
   --color-primary-foreground: #dddddd;
   --color-primary-transition-color: #4468f7;
   --color-primary-gradient: linear-gradient(90deg, var(--color-primary), var(--color-primary-transition-color));
-  --color-secondary: #4aaaf4;
+  --color-secondary: #9e46aa;
   --color-secondary-opacity: rgba(73, 185, 149, 0.5);
   --color-secondary-foreground: #ffffff;
   --color-secondary-transition-color: #7f95c0;
   --color-secondary-gradient: linear-gradient(90deg, var(--color-secondary), var(--color-secondary-transition-color));
-  --color-accent: #49b995;
-  --color-accent-pop: #42ce75;
+  --color-accent: #fbacac;
+  --color-accent-pop: #89f9e8;
   --color-accent-opacity: rgba(224, 140, 56, 0.5);
   --color-accent-foreground: #ffffff;
   --color-accent-transition-color: #368f95;
-  --feature-gradient-from: #161f35;
+  --color-feature-gradient: linear-gradient(135deg, var(--color-main-bg-base), transparent);
+  --color-feature-border: var(--color-accent);
   --color-accent-gradient: linear-gradient(90deg, var(--color-accent), var(--color-accent-transition-color));
   --system-prompt-bg: rgb(94, 94, 94, 0.7);
   --assistant-prompt-bg: rgba(236, 172, 70, 0.6);
@@ -24,24 +26,40 @@
   --surface: #f5f7fb;
   --radius: 8px;
   --wrapper-radius: 9px;
+  --color-button-border-gradient: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  --color-button-border-gradient-foreground: var(--color-primary-foreground);
+  --color-button-border-gradient-hover: linear-gradient(90deg, var(--color-primary-opacity), var(--color-accent-opacity));
+  --color-button: var(--color-primary-gradient);
+  --color-button-foreground: var(--color-primary-foreground);
+  --color-button-hover: var(--color-secondary-opacity);
+  --color-button-hover-foreground: var(--color-secondary-foreground);
+  --color-button-selected: var(--color-secondary-gradient);
+  --color-button-selected-foreground: var(--color-secondary-foreground);
 }
 
 #root {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  height: 100%;
+  width: 100%;
 }
 
 html {
+  height: 100vh;
+  width: 100vw;
   scroll-behavior: smooth;
   /* Reduce harsh motion blur and tearing during scroll */
   -webkit-overflow-scrolling: touch;
 }
 
 body {
+  height: 100%;
+  width: 100%;
+
   /* Slightly reduce contrast to make text easier on the eyes */
   background-color: #0e0e10;
-  background: linear-gradient(135deg, black, #150011e3);
+  background: linear-gradient(135deg, black, var(--color-main-bg-base));
   color: #dcdcdc;
 
   /* Improve font rendering */
@@ -87,16 +105,16 @@ body, main {
 
 .button-border-wrapper {
   border-radius: var(--wrapper-radius);
-  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  background: var(--color-button-border-gradient);
   padding: 1px;
   margin: 0.25rem;
   transition: all 0.3s ease-in-out;
 }
 
 .button {
-  background: var(--color-primary-gradient);
+  background: var(--color-button);
   box-shadow: 1px 0px 10px -6px white inset;
-  color: var(--color-primary-foreground);
+  color: var(--color-button-foreground);
   width: 100%;
   height: 100%;
   border: none;
@@ -110,9 +128,9 @@ body, main {
 }
 
 .category-button {
-  background: var(--color-primary-gradient);
+  background: var(--color-button);
   box-shadow: 1px 0px 10px -6px white inset;
-  color: var(--color-primary-foreground);
+  color: var(--color-button-foreground);
   border: none;
   padding: 0.25rem;
   border-radius: var(--radius);
@@ -128,33 +146,33 @@ body, main {
 }
 
 .category-button:hover {
-  background: var(--color-accent-gradient);
-  color: var(--color-accent-foreground);
+  background: var(--color-button-hover);
+  color: var(--color-button-hover-foreground);
   opacity: 0.7;
 }
 
 .category-button.selected {
-  background: var(--color-accent-gradient);
-  color: var(--color-accent-foreground);
+  background: var(--color-button-selected);
+  color: var(--color-button-foreground);
   transition: all 0.3s ease-in-out;
 }
 
 .button.radio-selection {
-  background: var(--color-accent-gradient);
-  color: var(--color-secondary-foreground);
+  background: var(--color-button-selected);
+  color: var(--color-button-selected-foreground);
   opacity: 1;
 }
 
 .button:hover  {
-  background: var(--color-accent-gradient);
-  color: var(--color-accent-foreground);
+  background: var(--color-button-hover);
+  color: var(--color-button-hover-foreground);
   opacity: 0.7;
 }
 
 .button-border-wrapper:hover{
   transform: scale(1.1);
-  background: var(--color-accent-gradient);
-  color: var(--color-accent-foreground);
+  background: var(--color-button-border-gradient-hover);
+  color: var(--color-button-border-gradient-foreground);
   opacity: 0.7;
 }
 
@@ -162,8 +180,8 @@ body, main {
   transition: all 0.3s ease-in-out;
 }
 .button.selected {
-  background: var(--color-accent-gradient);
-  color: var(--color-accent-foreground);
+  background: var(--color-button-selected);
+  color: var(--color-button-selected-foreground);
   transition: all 0.3s ease-in-out;
 }
 
@@ -175,10 +193,11 @@ body, main {
   width: 100%;
   box-sizing: border-box;
   height: auto;
-  padding: 1rem;
-  min-height: 3rem;
-  height: 75px;
+  min-height: 100%;
   max-height: 40vh;
+  align-self: start;
+  padding: 1rem;
+  height: 75px;
   field-sizing: content;
   resize: vertical;
   overflow-y: auto;
@@ -274,8 +293,8 @@ body, main {
   justify-content: flex-end;
   border-radius: 0.3rem;
   padding: 0.1rem;
-  background: var(--color-accent);
-  color: var(--color-accent-foreground);
+  background: var(--color-button);
+  color: var(--color-button-foreground);
   cursor: pointer;
   font-weight: 600;
   box-shadow: 0px 0px 0px white;
@@ -284,8 +303,8 @@ body, main {
 .pb-row-button:hover {
   box-shadow: 0px 0px 8px white;
   transform: scale(1.1);
-  background: var(--color-secondary);
-  color: var(--color-secondary-foreground);
+  background: var(--color-button-hover);
+  color: var(--color-button-hover-foreground);
   margin: 0.2rem;
 }
 
@@ -386,18 +405,20 @@ body, main {
 }
 
 .feature-container {
-  background: linear-gradient(135deg, var(--feature-gradient-from), transparent);
+  background: var(--color-feature-gradient);
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-secondary);
+  border: 1px solid var(--color-feature-border);
   border-radius: 0.5rem;
   padding: 1rem;
   margin: 0.5rem;
-  box-shadow: 0 0 6px 0px inset;
+  box-shadow:  0 0 6px 0px var(--color-accent-opacity) inset;
+  backdrop-filter: contrast(0.3) saturate(50) brightness(0.5) grayscale(0.8);
 }
 
 .feature-label {
   padding: 0rem;
+  margin-bottom: 0.5rem;
   font-size: 13px;
   font-weight: 600;
 }
@@ -411,12 +432,14 @@ body, main {
 
 .feature-container.prompt-testing{
   height: 100%;
+  overflow: auto;
 }
 .prompt-testing-display {
 }
 .feature-container.prompt-builder {
 }
 .builder-display {
+  margin-top:  1rem;
 }
 .feature-container.prompt-library {
   height: 100%;

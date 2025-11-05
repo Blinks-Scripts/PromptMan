@@ -24,10 +24,23 @@ interface CSSVariablesv {
 styles.css example:
 
 :root {
+  --color-main-bg-base: #003859e3;
   --color-primary: #5683d1;
   --color-primary-opacity: rgba(86, 131, 209, 0.5);
   --color-primary-foreground: #dddddd;
   --color-primary-transition-color: #4468f7;
+  --color-primary-gradient: linear-gradient(90deg, var(--color-primary), var(--color-primary-transition-color));
+  --color-secondary: #4aaaf4;
+  --color-secondary-opacity: rgba(73, 185, 149, 0.5);
+  --color-secondary-foreground: #ffffff;
+  --color-secondary-transition-color: #7f95c0;
+  --color-secondary-gradient: linear-gradient(90deg, var(--color-secondary), var(--color-secondary-transition-color));
+  --color-accent: #60d5b0;
+  --color-accent-pop: #89f9e8;
+  --color-accent-opacity: rgba(224, 140, 56, 0.5);
+  --color-accent-foreground: #ffffff;
+  --color-accent-transition-color: #368f95;
+  --color-button-border-gradient: linear-gradient(90deg, var(--color-primary), var(--color-accent))
 ...
 
 @param cssVariables is the stles.css file import
@@ -54,6 +67,36 @@ export function readableTextColor(bgHex: string): string {
 }
 
 export function themeToCssVars(theme: ThemeSpec) {
+  const opacityAlpha = 0.5;
+  const gradientSpin = -15;
+  const bgDarken = 30;
+  const bgSpin = 10;
+
+  // base colors
+  const primary   = theme.primary;
+  const secondary = theme.secondary;
+  const accent    = theme.accent;
+
+  // opacity
+  const primaryOpacity    = tinycolor(primary).setAlpha(opacityAlpha).toHexString();
+  const secondaryOpacity  = tinycolor(secondary).setAlpha(opacityAlpha).toHexString();
+  const accentOpacity     = tinycolor(accent).setAlpha(opacityAlpha).toHexString();
+
+  // transition-color
+  const primaryTransition   = tinycolor(primary).spin(gradientSpin).toHexString();
+  const secondaryTransition = tinycolor(secondary).spin(gradientSpin).toHexString();
+  const accentTransition    = tinycolor(accent).spin(gradientSpin).toHexString();
+
+  // gradients
+  const primaryGradient   = `linear-gradient(90deg, ${primary}, ${primaryTransition})`;
+  const secondaryGradient = `linear-gradient(90deg, ${secondary}, ${secondaryTransition})`;
+  const accentGradient    = `linear-gradient(90deg, ${accent}, ${accentTransition})`;
+
+  // other
+  const buttonBorderGradient = `linear-gradient(90deg, ${primary}, ${accent})`;
+  const mainBgBase = tinycolor(primary).spin(bgSpin).darken(bgDarken).toHexString();
+
+
   // foreground
   const fgp = readableTextColor(theme.primary);
   const fgs = readableTextColor(theme.secondary);
@@ -65,24 +108,41 @@ export function themeToCssVars(theme: ThemeSpec) {
   const ag = tinycolor(theme.accent).spin(-15).toHexString();
 
   // background
+  const darkBg = tinycolor(theme.primary).spin(15).toHexString();
+  const lightBg = tinycolor(theme.secondary).spin(15).toHexString();
 
-  const bg = theme.dark ? '#0f1720' : '#eeeeee';
+  const bg = theme.dark ? darkBg : lightBg;
   const text = theme.dark ? '#e6eef8' : '#111827';
   return {
-    '--color-primary': theme.primary,
+    '--color-primary': primary,
     '--color-primary-foreground': fgp,
-    '--color-primary-transition-color': pg,
-
-    '--color-secondary': theme.secondary,
+    '--color-primary-opacity': primaryOpacity,
+    '--color-primary-transition-color': primaryTransition,
+    '--color-primary-gradient': primaryGradient,
+    '--color-secondary-color': secondary,
     '--color-secondary-foreground': fgs,
-    '--color-secondary-transition-color': sg,
-
-    '--color-accent': theme.accent,
+    '--color-secondary-opacity': secondaryOpacity,
+    '--color-secondary-gradient': secondaryGradient,
+    '--color-secondary-gradient-to': secondaryTransition,
+    '--color-accent-color': accent,
     '--color-accent-foreground': fga,
-    '--color-accent-transition-color': ag,
-
+    '--color-accent-opacity': accentOpacity,
+    '--color-accent-gradient': accentGradient,
+    '--color-accent-gradient-to': accentTransition,
+    '--color-button-border-gradient': buttonBorderGradient,
+    '--color-main-bg-base': mainBgBase,
     '--bg': bg,
     '--text': text,
-    '--surface': theme.dark ? '#0b1220' : '#f5f7fb'
+    "--color-button-border-gradient-foreground": fgp,
+    "--color-button-border-gradient-hover": `linear-gradient(90deg, ${primaryOpacity}, ${accentOpacity})`,
+    "--color-button": primaryGradient,
+    "--color-button-foreground": fgp,
+    "--color-button-hover": secondaryOpacity,
+    "--color-button-hover-foreground": fgs,
+    "--color-button-selected": secondaryGradient,
+    "--color-button-selected-foreground": fgs,
+    "--color-feature-gradient": `linear-gradient(135deg, ${mainBgBase}, transparent)`,
+    "--color-feature-border": accent,
+    "--color-feature-inset-shadow": `linear-gradient(90deg, ${accent}, ${accentTransition})`,
   } as Record<string, string>;
 }

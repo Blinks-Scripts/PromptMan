@@ -1,5 +1,5 @@
 import React from 'react';
-import { AIProvider } from "../components/PromptTesting";
+import { AIProvider } from '../models/Endpoints';
 import { PreparedPrompt, Prompt } from '../popup/PopupApp';
 
 /**

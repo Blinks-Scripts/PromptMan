@@ -1,5 +1,5 @@
+import { CompletionOptions, ReasoningEffortLevel, VerbosityLevel } from '../models/CompletionOptionType';
 import { PreparedPrompt, Prompt } from '../popup/PopupApp';
-
 
 /**
  * 🧠 TL;DR
@@ -10,7 +10,26 @@ import { PreparedPrompt, Prompt } from '../popup/PopupApp';
  * @param endpoint
  * @param streamSetter
  */
-export const sendPromptGetBlock = async (prompt: PreparedPrompt, model: string, endpoint: any, token?: string) => {
+export const sendPromptGetBlock = async (
+  prompt: PreparedPrompt,
+  model: string,
+  endpoint: any,
+  completionOptions = {
+    temperature: .7,
+    max_completion_tokens: 500,
+    top_p: 1,
+    verbosity: "medium" as VerbosityLevel,
+    reasoning_effort: "low" as ReasoningEffortLevel
+  } as  CompletionOptions,
+  bearerToken?: string,
+  inclusionOptions?: {
+    temperature?: boolean,
+    max_completion_tokens?: boolean,
+    top_p?: boolean,
+    verbosity?: boolean,
+    reasoning_effort?: boolean
+  }
+) => {
     // must pass 'null' to bypass a default prompt
     const systemPrompt = prompt.systemPrompt
       ? prompt.systemPrompt
@@ -25,6 +44,17 @@ export const sendPromptGetBlock = async (prompt: PreparedPrompt, model: string, 
         ? ""
         : "I am a helpful assistant.";
 
+    let sendableOptions = structuredClone(completionOptions);
+    if (inclusionOptions) {
+      for (const key in inclusionOptions) {
+        if (!inclusionOptions[key as keyof CompletionOptions]) {
+          delete sendableOptions[key as keyof CompletionOptions];
+        }
+      }
+    }
+
+    console.log("sendable options: ", sendableOptions);
+
     const payload = {
       model,
       messages: [
@@ -32,36 +62,20 @@ export const sendPromptGetBlock = async (prompt: PreparedPrompt, model: string, 
         { role: "assistant",  content: initialPrompt },
         { role: "user",       content: prompt.prompt}
       ],
-      temperature: 0.7,
-      max_tokens: 500,
+      ...sendableOptions,
       stream: false
     }
     try {
       const response = await fetch(endpoint.url, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${token}`,
+          'Authorization': `Bearer ${bearerToken}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(payload)
       });
-      if (!response.ok ) {
-        throw new Error('Network response was not ok');
-      }
-      if (!response.body) {
-        throw new Error('No response body');
-      }
-      const data = await response.json();
-      return data.choices[0].message.content as string;
-
+      return response;
     } catch (error) {
-      if (error instanceof Error && error.message === 'Network response was not ok') {
-        console.error('Network response was not ok', error);
-      } else if (error instanceof Error && error.message === 'No response body') {
-        console.error('No response body', error);
-      } else {
-        console.error('Error:', error);
-      }
-      return "Failed to retrieve message.";
+      throw error;
     }
 }

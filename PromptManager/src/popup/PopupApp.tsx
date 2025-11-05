@@ -175,7 +175,7 @@ function StoredPromptItem({ prompt, setPrompt, handleStoredPromptClick }: {promp
             prompt.editing &&
             <ButtonBorderWrapper>
               <button
-                className="pb-row-button"
+                className="button"
                 onClick={handleSaveTempPrompt}
               >
                 Save
@@ -769,26 +769,34 @@ export function PopupApp() {
                 value={inputs.mainPrompt}
                 onChange={handleSetInput("mainPrompt")}
               />
-              <div className="column" style={{ width: "25%", alignItems: "flex-end" }}>
+              <div className="column"
+                style={{
+                  width: "25%",
+                  paddingTop: "0rem",
+                  paddingBottom: "0rem",
+                  alignItems: "flex-end",
+                  alignSelf: "start",
+                }}
+              >
                 <label htmlFor="prompt-input-category">
                   Category
                 </label>
-                  <ButtonBorderWrapper >
-                    <select
-                      id="prompt-input-category"
-                      value={inputCategorySelection}
-                      className="button"
-                      onChange={handleSetInputCategorySelection()}
-                      >
-                      {promptCategories.map((category) => {
-                        return (
-                          <option key={category} value={category}>
-                            {category}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </ButtonBorderWrapper>
+                <ButtonBorderWrapper >
+                  <select
+                    id="prompt-input-category"
+                    value={inputCategorySelection}
+                    className="button"
+                    onChange={handleSetInputCategorySelection()}
+                    >
+                    {promptCategories.map((category) => {
+                      return (
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </ButtonBorderWrapper>
                 <ButtonBorderWrapper>
                   <button
                     className="button"
@@ -825,8 +833,8 @@ export function PopupApp() {
 
         {/* color pickers */}
         <div
-          // style={{ display: "block" }}
-          style={{ display: "none" }}
+          style={{ display: "block" }}
+          // style={{ display: "none" }}
           className="row"
         >
           <ColorPickers />
