@@ -17,3 +17,19 @@ browser.runtime.onMessage.addListener(async (msg: any, sender: any) => {
     }
   }
 });
+
+chrome.runtime.onMessage.addListener((req, sender, sendResponse) => {
+  if (req.type === "GET_GOOGLE_TOKEN") {
+    console.log("GET_GOOGLE_TOKEN");
+    chrome.identity.getAuthToken({ interactive: true }, (token) => {
+      if (chrome.runtime.lastError) {
+        console.error("Error getting access token:", chrome.runtime.lastError.message);
+        sendResponse({ success: false, error: chrome.runtime.lastError.message });
+      } else {
+        console.log("Got access token:", token);
+        sendResponse({ success: true, token });
+      }
+    });
+    return true; // async response
+  }
+});

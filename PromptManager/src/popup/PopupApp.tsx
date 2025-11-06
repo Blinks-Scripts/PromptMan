@@ -516,12 +516,30 @@ export function PopupApp() {
     }
   }
 
+  const handleClearMainPromptBuilderList = () => {
+    const choice = window.confirm("Would you like to clear the builder?");
+    if (choice === null) return;
+    if (choice === false) return;
+    setMainPromptBuilderList([]);
+  }
+
+  const handleSavePromptBuilderAsNewPrompt = () => {
+    const newTitle = window.prompt("Enter a title for this prompt");
+    if (newTitle === null || newTitle === "") {
+      alert("Prompt not saved - Enter a title");
+      return;
+    }
+  }
+
   const handleMainPromptBuilderAction = (method: PromptBuilderMethods, prompt?: Prompt) =>
     (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
       e.preventDefault();
       if (method === null) return;
       if (method === "delete" && prompt !== undefined) {
         handleMainBuilderListRemovePromptFromList(prompt);
+        return;
+      } else if (method === "clear") {
+        handleClearMainPromptBuilderList();
         return;
       } else if (method === "edit" && prompt !== undefined) {
         // edit prompt
@@ -566,6 +584,9 @@ export function PopupApp() {
       }
     };
 
+  const handleClearList = (setList: React.Dispatch<React.SetStateAction<Prompt[]>>) => {
+    setList([]);
+  }
 
   const handlePromptBuilderListPromptClick = (list: Prompt[], setList: React.Dispatch<React.SetStateAction<Prompt[]>>, method: PromptBuilderMethods, prompt: Prompt) =>
     (e: React.MouseEvent<HTMLButtonElement | HTMLDivElement>) => {
@@ -576,6 +597,9 @@ export function PopupApp() {
       if (method === null) return;
       if (method === "delete") {
         handleBuilderListRemovePromptFromList(list, setList, prompt);
+        return;
+      } else if (method === "clear") {
+        handleClearList(setList);
         return;
       } else if (method === "edit") {
         // edit prompt

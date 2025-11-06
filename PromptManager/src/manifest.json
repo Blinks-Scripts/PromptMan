@@ -10,11 +10,16 @@
     }
   },
   "permissions": [
+    "identity",
     "storage",
     "scripting",
     "activeTab",
     "tabs"
   ],
+  "oauth2": {
+    "client_id":"178656249961-kj2kio1pd24c1jlqb7fgg823urn1m82c.apps.googleusercontent.com",
+    "scopes": ["email", "profile"]
+  },
   "host_permissions": [
     "<all_urls>"
   ],

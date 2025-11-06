@@ -22,34 +22,47 @@ export const PromptBuilder = ({children, prompts, setPrompts, handlePromptAction
               />
             }
           </div>
-          <div className="row" style={{display: "flex", flexDirection: "row-reverse", flexWrap: "wrap-reverse", padding: "0.5rem"}}>
-            <ButtonBorderWrapper>
-              <button
-                className="button"
-                onClick={handlePromptAction("xfer-testing-b")}
-                disabled={prompts.length === 0}
-              >
-                Copy to B Testing
-              </button>
-            </ButtonBorderWrapper>
-            <ButtonBorderWrapper>
-              <button
-                className="button"
-                onClick={handlePromptAction("xfer-testing-a")}
-                disabled={prompts.length === 0}
-              >
-                Copy to A Testing
-              </button>
-            </ButtonBorderWrapper>
-            <ButtonBorderWrapper>
-              <button
-                className="button"
-                onClick={handlePromptAction("copy")}
-                disabled={prompts.length === 0}
-              >
-                Copy Prompt Builder
-              </button>
-            </ButtonBorderWrapper>
+          <div className="row" style={{display: "flex", justifyContent: "space-between", padding: "0.5rem"}}>
+            <div style={{display: "flex", flexDirection: "row", alignItems: "center"}}>
+              <ButtonBorderWrapper>
+                <button
+                  className="button"
+                  onClick={handlePromptAction("xfer-testing-a")}
+                  disabled={prompts.length === 0}
+                  >
+                  Copy to A Testing
+                </button>
+              </ButtonBorderWrapper>
+              <ButtonBorderWrapper>
+                <button
+                  className="button"
+                  onClick={handlePromptAction("xfer-testing-b")}
+                  disabled={prompts.length === 0}
+                  >
+                  Copy to B Testing
+                </button>
+              </ButtonBorderWrapper>
+              <ButtonBorderWrapper>
+                <button
+                  className="button"
+                  onClick={handlePromptAction("copy")}
+                  disabled={prompts.length === 0}
+                  >
+                  Copy Prompt Builder
+                </button>
+              </ButtonBorderWrapper>
+            </div>
+            <div style={{display: "flex", flexDirection: "row", alignItems: "center"}}>
+              <ButtonBorderWrapper>
+                <button
+                  className="button"
+                  onClick={handlePromptAction("clear")}
+                  disabled={prompts.length === 0}
+                >
+                  Clear Prompt Builder
+                </button>
+              </ButtonBorderWrapper>
+            </div>
           </div>
         </div>
       </div>
