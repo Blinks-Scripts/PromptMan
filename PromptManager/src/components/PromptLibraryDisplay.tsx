@@ -131,6 +131,7 @@ export const PromptLibraryDisplay = ({
                 <div
                   style={{
                     width: "100%",
+
                   }}
                 >
                   <div className="row prompt-title-row">
