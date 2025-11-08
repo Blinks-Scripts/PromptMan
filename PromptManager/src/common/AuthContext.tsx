@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import Browser from 'webextension-polyfill';
+import { safeUUID } from '../utilities/safeUUID';
 
 type AuthUser = {
   user: {
@@ -11,7 +13,8 @@ type AuthUser = {
 
 type AuthContextType = {
   auth: AuthUser,
-  setAuth: React.Dispatch<React.SetStateAction<AuthUser>>
+  setAuth: React.Dispatch<React.SetStateAction<AuthUser>>,
+  openAuthWindow: (provider: string) => void
 };
 
 const defaultAuthContext = {
@@ -23,10 +26,28 @@ const defaultAuthContext = {
     token: "",
     valid: false
   },
-  setAuth: () => {}
+  setAuth: () => {},
+  openAuthWindow: () => {}
 }
 
 const AuthContext = createContext<AuthContextType>(defaultAuthContext);
+
+async function fetchGoogleProfile(accessToken: string) {
+  const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+    headers: { Authorization: `Bearer ${accessToken}` }
+  });
+
+  if (res.status === 401) {
+    // token expired/invalid — caller should remove cached token and retry
+    throw new Error("Unauthorized: token invalid or expired");
+  }
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`Failed to get profile: ${res.status} ${txt}`);
+  }
+
+  return await res.json(); // { sub, name, given_name, family_name, picture, email, email_verified, ... }
+}
 
 export function AuthProvider({ children }: {children: React.ReactNode}) {
   const [auth, setAuth] = useState<AuthUser>({
@@ -35,11 +56,64 @@ export function AuthProvider({ children }: {children: React.ReactNode}) {
       email: ""
     },
     token: "",
-    valid: false
+    valid: false,
   });
 
+  const handleUpdateProfile = (token: string) => {
+    (async () => {
+      try {
+        const profile = await fetchGoogleProfile(token);
+        console.log("Got profile:", profile);
+        setAuth(prev => ({
+          ...prev,
+          user: {
+            id: profile.sub,
+            email: profile.email
+          },
+          valid: true
+        }));
+      } catch (err) {
+        console.error("Failed to get profile", err);
+        setAuth(prev => ({
+          ...prev,
+          user: {
+            id: "",
+            email: ""
+          },
+          token: "",
+          valid: false
+        }));
+      }
+    })();
+  }
+
+  const handleSetToken = (token: string) => {
+    setAuth(prev => ({
+      ...prev,
+      token
+    }));
+    handleUpdateProfile(token);
+  }
+
+  const openAuthWindow = (provider: string) => {
+    const id = safeUUID(); // unique message ID
+
+    // Listen for the matching response
+    const listener = (res: any) => {
+      if (res.type === "GET_GOOGLE_TOKEN_RESPONSE" && res.id === id) {
+        console.log("Got response:", res);
+        handleSetToken(res.token);
+        chrome.runtime.onMessage.removeListener(listener);
+      }
+    };
+    chrome.runtime.onMessage.addListener(listener);
+
+    // Send request
+    chrome.runtime.sendMessage({ type: "GET_GOOGLE_TOKEN_REQUEST", id });
+  }
+
   return (
-    <AuthContext.Provider value={{ auth, setAuth }}>
+    <AuthContext.Provider value={{ auth, setAuth, openAuthWindow }}>
       {children}
     </AuthContext.Provider>
   );

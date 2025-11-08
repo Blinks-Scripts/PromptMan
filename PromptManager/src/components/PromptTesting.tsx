@@ -530,9 +530,51 @@ export function PromptTesting(
     URL.revokeObjectURL(url);
   }
 
+  const handleSetAPrompt = (list: Prompt[]) => {
+    setAPrompt(list);
+  }
+
+  const handleSetBPrompt = (list: Prompt[]) => {
+    setBPrompt(list);
+  }
+
+  const handleTransferTestPrompt = (from: "a" | "b", to: "a" | "b") => (e: React.MouseEvent<HTMLButtonElement>) => {
+    const fromList = from === "a" ? aPrompt : bPrompt;
+    const newToList = structuredClone(fromList);
+    newToList.forEach((p) => {
+      p.editing = false;
+      p.id = safeUUID();
+    });
+    if (to === "a") {
+      setAPrompt(newToList);
+    } else {
+      setBPrompt(newToList);
+    }
+  }
+
   return (
     <div className="feature-container prompt-testing">
-      <div className="pt-label">Prompt Testing</div>
+      <div className="row">
+        <div className="pt-label">Prompt Testing</div>
+        <ButtonBorderWrapper>
+          <button
+            className="button"
+            onClick={handleTransferTestPrompt("a", "b")}
+            disabled={aPrompt.length === 0}
+          >
+            A=&gt;B
+          </button>
+        </ButtonBorderWrapper>
+        <ButtonBorderWrapper>
+          <button
+            className="button"
+            onClick={handleTransferTestPrompt("b", "a")}
+            disabled={bPrompt.length === 0}
+          >
+            A&lt;=B
+          </button>
+        </ButtonBorderWrapper>
+      </div>
       <div className="column">
         <div className="column" style={{padding: "0rem"}}>
           {/* input */}

@@ -857,8 +857,8 @@ export function PopupApp() {
 
         {/* color pickers */}
         <div
-          style={{ display: "block" }}
-          // style={{ display: "none" }}
+          // style={{ display: "block" }}
+          style={{ display: "none" }}
           className="row"
         >
           <ColorPickers />

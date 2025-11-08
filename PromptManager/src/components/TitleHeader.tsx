@@ -2,23 +2,8 @@ import Browser from "webextension-polyfill";
 import { useAuth } from "../common/AuthContext";
 import { ButtonBorderWrapper } from "./ButtonBorderWrapper";
 
-const extensionId = chrome.runtime.id;
-
-const openAuthWindow = async (provider: string) => {
-  try {
-    const res: any = await Browser.runtime.sendMessage({ type: "GET_GOOGLE_TOKEN" });
-    if (res.success) {
-      console.log("Got access token:", res.token);
-    } else {
-      console.error("Auth error:", res.error);
-    }
-  } catch (err) {
-    console.error("Failed to get token:", err);
-  }
-};
-
 export function TitleHeader() {
-  const { auth } = useAuth();
+  const { auth, openAuthWindow } = useAuth();
   const title = "PromptMan";
   return (
     <div className={"header"}>
