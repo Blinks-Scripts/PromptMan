@@ -51,6 +51,15 @@ export const PromptBuilder = ({children, prompts, setPrompts, handlePromptAction
                   Copy Prompt Builder
                 </button>
               </ButtonBorderWrapper>
+              <ButtonBorderWrapper>
+                <button
+                  className="button"
+                  onClick={handlePromptAction("save")}
+                  disabled={prompts.length === 0}
+                  >
+                  Save Prompt Builder
+                </button>
+              </ButtonBorderWrapper>
             </div>
             <div style={{display: "flex", flexDirection: "row", alignItems: "center"}}>
               <ButtonBorderWrapper>

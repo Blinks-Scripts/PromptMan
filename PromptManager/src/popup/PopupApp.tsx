@@ -44,10 +44,22 @@ export const promptCategories =[
   "procedurePrompts",
   "inputSample",
   "outputSample",
-  "builderPrompts",
   "search" // i dont think this is needed anymore
 ] as const;
+
 export type PromptCategory = typeof promptCategories[number];
+
+export const promptCategoriesSpecial = [
+  "builderPrompts"
+] as const;
+
+export const anyPromptCategories = [...promptCategories, ...promptCategoriesSpecial];
+
+export type PromptCategorySpecial = typeof promptCategoriesSpecial[number];
+
+export type AnyPromptCategory = PromptCategory | PromptCategorySpecial;
+
+export type BuilderPrompts = {title: string, id: string, prompts: Prompt[]};
 
 export const pormptCategoryLabels = {
   basicPrompts: "Basic",
@@ -106,6 +118,8 @@ export type PreparedPrompt = {
   editing: boolean,
   isEdited: boolean,
 }
+
+export type PromptLibrary = {[K in PromptCategory]: Prompt[]} & {[K in PromptCategorySpecial]: BuilderPrompts[]};
 
 function StoredPromptItem({ prompt, setPrompt, handleStoredPromptClick }: {prompt: Prompt, setPrompt: (p: Prompt) => void, handleStoredPromptClick: (method: PromptBuilderMethods, prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement>) => void}) {
 
@@ -268,7 +282,7 @@ export function PopupApp() {
     }
   }, [fileData]);
 
-  const [savedPrompts, setSavedPrompts] = React.useState<{[K in PromptCategory]: Prompt[]}>({
+  const [savedPrompts, setSavedPrompts] = React.useState<PromptLibrary>({
     basicPrompts:       [] as Prompt[],
     personalityPrompts: [] as Prompt[],
     intentPrompts:      [] as Prompt[],
@@ -280,12 +294,12 @@ export function PopupApp() {
     procedurePrompts:   [] as Prompt[],
     inputSample:        [] as Prompt[],
     outputSample:       [] as Prompt[],
-    builderPrompts:     [] as Prompt[],
+    builderPrompts:     [] as BuilderPrompts[],
     search:             [] as Prompt[]
   });
 
   const inputLabels = ["mainPrompt"] as const;
-  const [inputCategorySelection, setInputCategorySelection] = React.useState<PromptCategory>("basicPrompts");
+  const [inputCategorySelection, setInputCategorySelection] = React.useState<AnyPromptCategory>("basicPrompts");
   const handleSetInputCategorySelection = () => (e: React.ChangeEvent<HTMLSelectElement>) => {
     const category = e.target.value as PromptCategory;
     console.log("category: ", category);
@@ -314,7 +328,7 @@ export function PopupApp() {
   }
 
   const [categorySelectionEnabled, setCategorySelectionEnabled] = React.useState(true);
-  const [categorySelection, setCategorySelection] = React.useState<PromptCategory>("basicPrompts");
+  const [categorySelection, setCategorySelection] = React.useState<AnyPromptCategory>("basicPrompts");
   const categorySelectionMemo = React.useMemo(() => categorySelection, [categorySelection]);
 
 
@@ -352,7 +366,7 @@ export function PopupApp() {
     localStorage.setItem("builderPrompts", JSON.stringify(arr));
   }, [mainPromptBuilderList]);
 
-  const handleSetCategorySelection = (category: PromptCategory) =>
+  const handleSetCategorySelection = (category: AnyPromptCategory) =>
     (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
     setCategorySelection(category);
   };
@@ -374,7 +388,7 @@ export function PopupApp() {
 
   const handleSavePrompt = (prompt: Prompt) => {
     const previousArray = savedPrompts[prompt.type] as Prompt[];
-    const patch = {[prompt.type]: previousArray ? [...previousArray, prompt] : [ prompt]};
+    const patch = {[prompt.type]: previousArray ? [...previousArray, prompt] : [prompt]};
     handlePatchSavedPrompts(patch);
   }
 
@@ -398,9 +412,13 @@ export function PopupApp() {
     clearInputs([key]);
   }
 
-  const handleCapturePrompt = (inputKey: keyof typeof inputs, promptStoreKey: PromptCategory) =>
+  const handleCapturePrompt = (inputKey: keyof typeof inputs, promptStoreKey: AnyPromptCategory) =>
     (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    if (promptStoreKey =="builderPrompts") {
+      console.error("handleCapturePrompt: promptStoreKey is builderPrompts. Not implemented yet");
+      return;
+    }
     // alert to get a prompt from user
     if (inputs[inputKey] === null || inputs[inputKey] === "") {
       alert("Please enter a prompt");
@@ -484,6 +502,7 @@ export function PopupApp() {
   const handleEditSavedPrompt = (prompt: Prompt) => {
     console.log("handleEditSavedPrompt");
     // unset other prompts in edit mode
+    if (categorySelectionMemo === "builderPrompts") return;
     let newList = Array.from(savedPrompts[categorySelectionMemo]);
     newList.forEach((p) => p.editing = false);
     console.log("prompt: ", prompt);
@@ -496,6 +515,7 @@ export function PopupApp() {
 
   const handleUpdateSavedPrompt = (prompt: Prompt) => {
     setCategorySelectionEnabled(true);
+    if (categorySelection === "builderPrompts") return;
     const newList = Array.from(savedPrompts[categorySelection]);
     const index = newList.findIndex((p) => p.id === prompt.id);
     prompt.editing = false;
@@ -529,6 +549,21 @@ export function PopupApp() {
       alert("Prompt not saved - Enter a title");
       return;
     }
+    if (savedPrompts.builderPrompts.find((prompt) => prompt.title === newTitle)) {
+      alert("Prompt not saved - Title already exists");
+      return;
+    }
+    // add current builder prompts to prompts.builderPrompts
+    const newBuilderPrompt: BuilderPrompts = {
+      title: newTitle,
+      id: safeUUID(),
+      prompts: Array.from(mainPromptBuilderList)
+    };
+    setSavedPrompts((prev) => ({
+      ...prev,
+      builderPrompts: [...prev.builderPrompts, newBuilderPrompt],
+    }));
+
   }
 
   const handleMainPromptBuilderAction = (method: PromptBuilderMethods, prompt?: Prompt) =>
@@ -548,6 +583,8 @@ export function PopupApp() {
       } else if (method === "copy") {
         handleCopyMainPromptBuilderList();
         return;
+      } else if (method === "save") {
+        handleSavePromptBuilderAsNewPrompt();
       } else if (method === "xfer-testing-a") {
         copyToTesting(mainPromptBuilderList, "a");
         return;

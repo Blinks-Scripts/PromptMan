@@ -1,5 +1,5 @@
 import React from "react";
-import { Prompt, PromptCategory } from "../popup/PopupApp";
+import { AnyPromptCategory, Prompt, PromptCategory } from "../popup/PopupApp";
 import { CategoryMeta } from "../models/CategoryMeta";
 import type { SavedPromptRowMethods } from "../models/PromptRowMethods";
 import { ConditionalDisplayEditor, ConditionalDisplayEditorUnmanaged } from "./ConditionalDisplayEditor";
@@ -13,7 +13,7 @@ export const PromptSearchDisplay = ({
   handlePromptAction,
 }: {
   prompts: Prompt[],
-  categorySelection: PromptCategory,
+  categorySelection: AnyPromptCategory,
   handleAddPromptToBuilder: (prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => void,
   handleEditSavedPrompt: (method: SavedPromptRowMethods, prompt: Prompt) => void,
   handleDeleteSavedPrompt: (prompt: Prompt) => (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => void

@@ -4,6 +4,7 @@ const promptBuilderRowMethods =[
   "edit",
   "delete", // delete prompt
   "clear", // clear all prompts from builder
+  "save",
   "xfer-testing-a",
   "xfer-testing-b",
   "set-role-system",

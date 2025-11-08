@@ -1,6 +1,6 @@
-import { PromptCategory } from "../popup/PopupApp";
+import { AnyPromptCategory, PromptCategory } from "../popup/PopupApp";
 export const CategoryMeta: {
-  [key in PromptCategory]: {
+  [key in AnyPromptCategory]: {
     label: string,
     info: string,
     color: string,
