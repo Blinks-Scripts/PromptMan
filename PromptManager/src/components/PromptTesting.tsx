@@ -12,7 +12,7 @@ import crypto from "crypto";
 import { safeUUID } from '../utilities/safeUUID';
 import { ButtonBorderWrapper } from './ButtonBorderWrapper';
 import { CompletionOptions, maxCompletionTokensRange, MaxCompletionTokensValue, ReasoningEffortLevel, reasoningEffortLevels, temperatureRange, TemperatureValue, VerbosityLevel, verbosityLevels } from '../models/CompletionOptionType';
-import { handleSendChatCompletion } from '../utilities/handleSendChatCompletion';
+import { handleSendChatCompletion, OutputObject } from '../utilities/handleSendChatCompletion';
 import { useAuth } from '../common/AuthContext';
 
 const getLMStudioModels = async (TOKEN?: string) => {
@@ -323,6 +323,7 @@ export const CompletionOptionControls = ({options, handleSetOptions }: {options:
   )
 }
 
+
 export function PromptTesting(
   {savedPrompts, prompts, aPrompt, setAPrompt, bPrompt, setBPrompt, handlePromptBuilderPromptClick, handleCopyPromptBuilder}: {
     savedPrompts: {[K in PromptCategory]: Prompt[]},
@@ -361,8 +362,8 @@ export function PromptTesting(
     reasoning_effort: "low"
   });
 
-  const [aOutput, setAOutput] = React.useState("");
-  const [bOutput, setBOutput] = React.useState("");
+  const [aOutput, setAOutput] = React.useState<OutputObject>({content: "", success: true});
+  const [bOutput, setBOutput] = React.useState<OutputObject>({content: "", success: true});
 
   const [aOutputPrompt, setAOutputPrompt] = React.useState<Prompt>({} as Prompt);
   const [bOutputPrompt, setBOutputPrompt] = React.useState<Prompt>({} as Prompt);
@@ -392,17 +393,20 @@ export function PromptTesting(
       editing: false,
       isEdited: false
     }
-    if ( side === "a" ) {
-      const output = await handleSendChatCompletion(preparedPrompt, aiSelectionA.model, endpoints[aiSelectionA.provider as AIProvider].default, completionOptionsA, api[aiSelectionA.provider].token as string);
-      return output;
-    } else {
-      const output = await handleSendChatCompletion(preparedPrompt, aiSelectionB.model, endpoints[aiSelectionB.provider as AIProvider].default, completionOptionsB, api[aiSelectionB.provider].token as string);
-      return output;
+    const params = {
+      a: [preparedPrompt, aiSelectionA.model, endpoints[aiSelectionA.provider as AIProvider].default, completionOptionsA, api[aiSelectionA.provider].token as string] as const,
+      b: [preparedPrompt, aiSelectionB.model, endpoints[aiSelectionB.provider as AIProvider].default, completionOptionsB, api[aiSelectionB.provider].token as string] as const
+    };
+    const output = await handleSendChatCompletion(...params[side]);
+    if (output.success === undefined) {
+      throw new Error("output.success is undefined, unexpected function exit.");
     }
+    return output;
   }
 
   const getModels = async (aiProvider: AIProvider) => {
     const TOKEN = api[aiProvider].token;
+    console.log("TOKEN: ", TOKEN);
     if (aiProvider === "LM Studio") {
       return await getLMStudioModels(TOKEN as string);
     } else if ( aiProvider === "OpenAI" ) {
@@ -424,6 +428,32 @@ export function PromptTesting(
     getAndSetAModels();
     getAndSetBModels();
   }, []);
+
+  useEffect(() => {
+    if (aiProviderA === "LM Studio") {
+      getAndSetAModels();
+    }
+    if (aiProviderB === "LM Studio") {
+      getAndSetBModels();
+    }
+  }, [api['LM Studio'].token]);
+
+  useEffect(() => {
+    if (aiProviderA === "OpenAI") {
+      getAndSetAModels();
+    }
+    if (aiProviderB === "OpenAI") {
+      getAndSetBModels();
+    }
+  }, [api['OpenAI'].token]);
+
+  useEffect(() => {
+    getAndSetAModels();
+  }, [aiProviderA]);
+
+  useEffect(() => {
+    getAndSetBModels();
+  }, [aiProviderB]);
 
   useEffect(() => {
     if ( aiModelsA.length > 0 ) {
@@ -453,7 +483,7 @@ export function PromptTesting(
     if (aOutput) {
       setAOutputPrompt({
         title: "Output",
-        prompt: aOutput,
+        prompt: aOutput.content,
         id: safeUUID(),
         type: "outputSample",
         editing: false,
@@ -467,7 +497,7 @@ export function PromptTesting(
     if (bOutput) {
       setBOutputPrompt({
         title: "Output",
-        prompt: bOutput,
+        prompt: bOutput.content,
         id: safeUUID(),
         type: "outputSample",
         editing: false,
@@ -492,8 +522,8 @@ export function PromptTesting(
   const handleAClick = (method: PromptBuilderMethods, prompt: Prompt) =>
     handlePromptBuilderPromptClick(aPrompt, setAPrompt, method, prompt);
 
-  const handleSendClick = (prompt: Prompt[], outputSetter: React.Dispatch<React.SetStateAction<string>>, side: "a" | "b") => async (e: React.MouseEvent<HTMLButtonElement>) => {
-    const output = await handleSendPrompt(prompt, side);
+  const handleSendClick = (prompt: Prompt[], outputSetter: React.Dispatch<React.SetStateAction<OutputObject>>, side: "a" | "b") => async (e: React.MouseEvent<HTMLButtonElement>) => {
+    const output = (await handleSendPrompt(prompt, side)) as OutputObject;
     outputSetter(output);
   }
 
@@ -550,33 +580,24 @@ export function PromptTesting(
 
   return (
     <div className="feature-container prompt-testing">
-      <div className="row">
+      <div className="row" style={{alignItems: "flex-start"}}>
         <div className="pt-label">Prompt Testing</div>
-        <ButtonBorderWrapper>
-          <button
-            className="button"
-            onClick={handleTransferTestPrompt("a", "b")}
-            disabled={aPrompt.length === 0}
-          >
-            A=&gt;B
-          </button>
-        </ButtonBorderWrapper>
-        <ButtonBorderWrapper>
-          <button
-            className="button"
-            onClick={handleTransferTestPrompt("b", "a")}
-            disabled={bPrompt.length === 0}
-          >
-            A&lt;=B
-          </button>
-        </ButtonBorderWrapper>
       </div>
-      <div className="column">
+      <div className="column" style={{paddingLeft: "0rem"}}>
         <div className="column" style={{padding: "0rem"}}>
           {/* input */}
           {stream}
-          <div className="row" style={{alignContent: "flex-start", marginRight: "0.5rem"}}>
+          <div className="row" style={{alignContent: "flex-start", alignItems: "start", marginRight: "0.5rem"}}>
             <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem"}}>
+              <ButtonBorderWrapper style={{ width: "min-content", alignSelf: "end"}}>
+                <button
+                  className="button"
+                  onClick={handleTransferTestPrompt("a", "b")}
+                  disabled={aPrompt.length === 0}
+                >
+                  A=&gt;B
+                </button>
+              </ButtonBorderWrapper>
               <PromptBuilderList
                 prompts={aPrompt}
                 setPrompts={setAPrompt}
@@ -586,6 +607,15 @@ export function PromptTesting(
             </div>
             { abTesting &&
               <div className="column" style={{flex: 1,width: "100%", paddingRight: "0.5rem"}}>
+                <ButtonBorderWrapper style={{ width: "min-content", alignSelf: "start"}}>
+                  <button
+                    className="button"
+                    onClick={handleTransferTestPrompt("b", "a")}
+                    disabled={bPrompt.length === 0}
+                  >
+                    A&lt;=B
+                  </button>
+                </ButtonBorderWrapper>
                 <PromptBuilderList
                   prompts={bPrompt}
                   setPrompts={setBPrompt}
@@ -644,14 +674,32 @@ export function PromptTesting(
           {/* output */}
           <div className="row">
             <>
-              <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem", paddingRight: "0rem"}}>
-                {aOutput}
-              </div>
+              {
+                aOutput.success &&
+                <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem", paddingRight: "0rem"}}>
+                  {aOutput.content}
+                </div>
+              } {
+                !aOutput.success &&
+                <div className="column" style={{flex: 1,width: "100%", paddingLeft: "0rem", paddingRight: "0rem", justifyContent: "center", textAlign: "center"}}>
+                  Error
+                </div>
+              }
             </>
             { abTesting &&
-              <div className="column" style={{flex: 1,width: "100%", paddingRight: "0.5rem"}}>
-                {bOutput}
-              </div>
+              <>
+                {
+                  bOutput.success &&
+                  <div className="column" style={{flex: 1,width: "100%", paddingRight: "0.5rem"}}>
+                    {bOutput.content}
+                  </div>
+                } {
+                  !bOutput.success &&
+                  <div className="column" style={{flex: 1,width: "100%", paddingRight: "0.5rem", justifyContent: "center", textAlign: "center"}}>
+                    Error
+                  </div>
+                }
+              </>
             }
           </div>
           {/* controls */}

@@ -18,6 +18,8 @@ export const defaultInclusionOptions = {
   reasoning_effort: true,
 } as  InclusionOptions
 
+export type OutputObject = {content: string, success: boolean, error?: string};
+
 export async function handleSendChatCompletion (
   prompt: PreparedPrompt,
   model: string,
@@ -67,15 +69,22 @@ export async function handleSendChatCompletion (
         if (errParam === "verbosity") {
           const legalValues = errMsg.split("Supported values are:")[1];
           console.log("legal value: ", legalValues);
-          return "Unsupported verbosity level. Please select one of the following: " + legalValues;
+          return {content: "Unsupported verbosity level. Please select one of the following: " + legalValues, success: false, error: "Unsupported verbosity level"};
         }
       }
     }
     const data = await response.json();
-    return data.choices[0].message.content as string;
+    return {
+      content: data.choices[0].message.content as string,
+      success: true
+    };
   } catch (error) {
     console.error('Error:', error);
-    return "Error: " + error;
+    return {
+      content: "Error",
+      error: error,
+      success: false
+    };
   }
 
 }

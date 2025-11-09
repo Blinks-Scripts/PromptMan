@@ -9,6 +9,9 @@
       "128": "icons/apple.jpeg"
     }
   },
+  "build": {
+    "minify": false
+  },
   "permissions": [
     "identity",
     "storage",

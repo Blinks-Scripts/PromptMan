@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import Browser from 'webextension-polyfill';
 import { safeUUID } from '../utilities/safeUUID';
 import { AIProvider } from '../models/Endpoints';
+import { loadSettings, saveSettings } from './storage';
 
 type AuthUser = {
   user: {
@@ -77,7 +78,21 @@ export function AuthProvider({ children }: {children: React.ReactNode}) {
 
   const [api, setApi] = useState(defaultAuthContext.api);
 
+  useEffect(() => {
+    (async () => {
+      console.log("loading settings");
+      const stored = await loadSettings<typeof api>("api");
+      if (stored) {
+        console.log("Loaded settings:", api);
+        handleSetApi(stored);
+      } else {
+        console.log("No settings found");
+      }
+    })();
+  }, []);
+
   const handleSetApi = (api: { [K in AIProvider]: { token: string } }) => {
+    saveSettings({ api }).catch(console.error);
     setApi(api);
   }
 
@@ -94,21 +109,15 @@ export function AuthProvider({ children }: {children: React.ReactNode}) {
   }
 
   const handleSetOpenAIToken = (token: string) => {
-    setApi(prev => ({
-      ...prev,
-      "OpenAI": {
-        token
-      }
-    }));
+    console.log("handleSetOpenAIToken", token);
+    const newApi = {...structuredClone(api), "OpenAI": { token }};
+    handleSetApi(newApi);
   }
 
   const handleSetLMStudioToken = (token: string) => {
-    setApi(prev => ({
-      ...prev,
-      "LM Studio": {
-        token
-      }
-    }));
+    console.log("handleSetLMStudioToken", token);
+    const newApi = {...structuredClone(api), "LM Studio": { token }};
+    handleSetApi(newApi);
   }
 
   const apiTokenSetters = {

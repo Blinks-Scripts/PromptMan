@@ -845,7 +845,7 @@ export function PopupApp() {
       </div>
 
       {/* Right Side */}
-      <div className="column">
+      <div className="column" style={{paddingLeft: "0rem"}}>
 
         {/* prompt builder */}
         <PromptBuilder
@@ -926,15 +926,6 @@ export function PopupApp() {
         >
           <SignInButton />
           <PopoutButton />
-        </div>
-
-        {/* color pickers */}
-        <div
-          // style={{ display: "block" }}
-          style={{ display: "none" }}
-          className="row"
-        >
-          <ColorPickers />
         </div>
       </div>
     </div>

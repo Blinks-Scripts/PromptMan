@@ -33,10 +33,10 @@
   --color-button-border-gradient-hover: linear-gradient(90deg, var(--color-primary-opacity), var(--color-accent-opacity));
   --color-button: var(--color-primary-gradient);
   --color-button-foreground: var(--color-primary-foreground);
-  --color-button-hover: var(--color-secondary-opacity);
-  --color-button-hover-foreground: var(--color-secondary-foreground);
-  --color-button-selected: var(--color-secondary-gradient);
-  --color-button-selected-foreground: var(--color-secondary-foreground);
+  --color-button-hover: var(--color-accent-opacity);
+  --color-button-hover-foreground: var(--color-accent-foreground);
+  --color-button-selected: var(--color-accent-gradient);
+  --color-button-selected-foreground: var(--color-accent-foreground);
 }
 
 #root {
@@ -210,7 +210,7 @@ body, main {
 
 .category-button.selected {
   background: var(--color-button-selected);
-  color: var(--color-button-foreground);
+  color: var(--color-button-selected-foreground);
   transition: all 0.3s ease-in-out;
 }
 
@@ -244,6 +244,14 @@ body, main {
 
 .button.selected > div {
   transform: scale(1.1);
+}
+
+.settings-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: auto;
+  padding: 0.5rem;
+  overflow-x: auto;
 }
 
 .mp-text-input {
@@ -447,6 +455,8 @@ body, main {
 }
 .header {
   display:flex;
+  flex-direction: row;
+  justify-content: space-between;
   align-items:center;
   gap:8px;
   padding:8px;
@@ -457,6 +467,15 @@ body, main {
   cursor: move;
   user-select: none;
 }
+
+.header-title {
+  padding-left: 0.5rem;
+  font-size: 2rem;
+  letter-spacing: 0.3rem;
+  font-weight: 200;
+  font-variant: petite-caps;
+}
+
 .content {
   padding: 12px;
 }
@@ -504,6 +523,7 @@ body, main {
 
 .library-display {
   height: 100%;
+  padding-left: 0rem;
 }
 .prompt-title-row {
   justify-content: space-between;
