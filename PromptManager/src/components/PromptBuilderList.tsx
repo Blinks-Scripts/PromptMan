@@ -6,6 +6,7 @@ import { PromptBuilderSortableItem } from './PromptBuilderSortableItem';
 import type { PromptBuilderMethods } from '../models/PromptRowMethods';
 import crypto from "crypto";
 import { safeUUID } from '../utilities/safeUUID';
+import { sortPromptListByRole } from '../utilities/sortPromptListByRole';
 
 export default function PromptBuilderList({ prompts, setPrompts, onReorder, handlePromptBuilderPromptClick, idStr }: {
   prompts: Prompt[],
@@ -16,11 +17,6 @@ export default function PromptBuilderList({ prompts, setPrompts, onReorder, hand
 }) {
 
   const sensors = useSensors(useSensor(PointerSensor));
-  const roleValues = {
-    system: 0,
-    assistant: 1,
-    user: 2
-  }
 
   useEffect(() => {
 
@@ -60,7 +56,7 @@ export default function PromptBuilderList({ prompts, setPrompts, onReorder, hand
       onDragEnd={handleDragEnd}
     >
       <SortableContext items={prompts} strategy={verticalListSortingStrategy}>
-        {prompts && Array.from(prompts).sort((a, b) => roleValues[a.role] - roleValues[b.role]).map((prompt) => (
+        {prompts && sortPromptListByRole(prompts).map((prompt) => (
           <PromptBuilderSortableItem
             key={prompt.id}
             prompt={prompt}

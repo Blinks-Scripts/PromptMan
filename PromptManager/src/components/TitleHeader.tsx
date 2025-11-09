@@ -1,12 +1,15 @@
 import Browser from "webextension-polyfill";
 import { useAuth } from "../common/AuthContext";
 import { ButtonBorderWrapper } from "./ButtonBorderWrapper";
+import { useState } from "react";
 
-export function TitleHeader() {
-  const { auth, openAuthWindow } = useAuth();
+export function TitleHeader({ openSettingsModal }: { openSettingsModal: () => void }) {
+  const { auth, openAuthWindow, signOut } = useAuth();
   const title = "PromptMan";
+
   return (
     <div className={"header"}>
+
       <div
         style={{ margin: 0 }}
       >
@@ -25,11 +28,19 @@ export function TitleHeader() {
       <ButtonBorderWrapper>
         <button
           className="button header-button"
-          onClick={() => openAuthWindow("google")}
+          onClick={() => signOut()}
         >
           Sign Out
         </button>
       </ButtonBorderWrapper>}
+      <ButtonBorderWrapper>
+        <button
+          className="button header-button"
+          onClick={() => openSettingsModal()}
+        >
+          Options
+        </button>
+      </ButtonBorderWrapper>
     </div>
   );
 }

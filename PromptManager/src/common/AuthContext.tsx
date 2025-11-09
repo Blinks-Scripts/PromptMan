@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import Browser from 'webextension-polyfill';
 import { safeUUID } from '../utilities/safeUUID';
+import { AIProvider } from '../models/Endpoints';
 
 type AuthUser = {
   user: {
@@ -13,6 +14,15 @@ type AuthUser = {
 
 type AuthContextType = {
   auth: AuthUser,
+  api: {
+    [K in AIProvider]: {
+      token: string;
+    }
+  }
+  apiTokenSetters: {
+    [K in AIProvider]: ( token: string ) => void
+  },
+  signOut: () => void
   setAuth: React.Dispatch<React.SetStateAction<AuthUser>>,
   openAuthWindow: (provider: string) => void
 };
@@ -26,6 +36,19 @@ const defaultAuthContext = {
     token: "",
     valid: false
   },
+  api: {
+    "OpenAI": {
+      token: ""
+    },
+    "LM Studio": {
+      token: ""
+    }
+  },
+  apiTokenSetters: {
+    "OpenAI": () => {},
+    "LM Studio": () => {}
+  },
+  signOut: () => {},
   setAuth: () => {},
   openAuthWindow: () => {}
 }
@@ -50,14 +73,48 @@ async function fetchGoogleProfile(accessToken: string) {
 }
 
 export function AuthProvider({ children }: {children: React.ReactNode}) {
-  const [auth, setAuth] = useState<AuthUser>({
-    user: {
-      id: "",
-      email: ""
-    },
-    token: "",
-    valid: false,
-  });
+  const [auth, setAuth] = useState<AuthUser>(defaultAuthContext.auth);
+
+  const [api, setApi] = useState(defaultAuthContext.api);
+
+  const handleSetApi = (api: { [K in AIProvider]: { token: string } }) => {
+    setApi(api);
+  }
+
+  const signOut = () => {
+    setAuth(prev => ({
+      ...prev,
+      user: {
+        id: "",
+        email: ""
+      },
+      token: "",
+      valid: false
+    }));
+  }
+
+  const handleSetOpenAIToken = (token: string) => {
+    setApi(prev => ({
+      ...prev,
+      "OpenAI": {
+        token
+      }
+    }));
+  }
+
+  const handleSetLMStudioToken = (token: string) => {
+    setApi(prev => ({
+      ...prev,
+      "LM Studio": {
+        token
+      }
+    }));
+  }
+
+  const apiTokenSetters = {
+    "OpenAI": handleSetOpenAIToken,
+    "LM Studio": handleSetLMStudioToken
+  }
 
   const handleUpdateProfile = (token: string) => {
     (async () => {
@@ -113,7 +170,7 @@ export function AuthProvider({ children }: {children: React.ReactNode}) {
   }
 
   return (
-    <AuthContext.Provider value={{ auth, setAuth, openAuthWindow }}>
+    <AuthContext.Provider value={{ auth, signOut, setAuth, api, apiTokenSetters, openAuthWindow }}>
       {children}
     </AuthContext.Provider>
   );

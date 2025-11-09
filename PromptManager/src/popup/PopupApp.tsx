@@ -31,6 +31,7 @@ import { safeUUID } from "../utilities/safeUUID";
 import { search } from "webextension-polyfill";
 import { CSVExporter } from "../components/FileExport";
 import { ButtonBorderWrapper } from "../components/ButtonBorderWrapper";
+import { SettingsModal } from "../components/SettingsModal";
 
 export const promptCategories =[
   "basicPrompts",
@@ -259,6 +260,17 @@ function similarity(a: string, b: string) {
 
 
 export function PopupApp() {
+  const [settingsModalOpen, setSettingsModalOpen] = React.useState(false);
+
+  const openSettingsModal = () => {
+    setSettingsModalOpen(true);
+  };
+
+  const closeSettingsModal = () => {
+    setSettingsModalOpen(false);
+  };
+
+
   const [fileData, setFileData] = React.useState<any[]>([]);
   const handleSetFileData = (data: any[]) => {
     setFileData(data);
@@ -460,6 +472,18 @@ export function PopupApp() {
       newPrompt.editing = false;
       setMainPromptBuilderList((prev) => [...prev, newPrompt]);
     };
+
+  const handleAddBuilderPromptToBuilder = (prompt: Prompt[]) =>
+    (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
+      e.preventDefault();
+      setMainPromptBuilderList((prev) => [...prev, ...prompt]);
+    }
+
+  const handleReplacePromptInBuilder = (prompt: Prompt[]) =>
+    (e: React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
+      e.preventDefault();
+      setMainPromptBuilderList(prompt);
+    }
 
   const handleMainBuilderListRemovePromptFromList = (prompt: Prompt) => {
     const choice = window.confirm("Would you like to remove this prompt?");
@@ -752,7 +776,17 @@ export function PopupApp() {
   return (
     <div className="container" style={{padding: 0}}>
       <div className="column">
-        <TitleHeader/>
+        {/* settings modal */}
+        {
+          settingsModalOpen &&
+          <SettingsModal
+            closeSettingsModal={closeSettingsModal}
+          />
+        }
+        {/* title header */}
+        <TitleHeader
+          openSettingsModal={openSettingsModal}
+        />
         {/* prompt search */}
         { searchFieldOpen &&
           <div className="feature-container prompt-search">
@@ -787,6 +821,8 @@ export function PopupApp() {
             savedPrompts={savedPrompts}
             categorySelection={categorySelectionMemo}
             handleAddPromptToBuilder={handleAddPromptToBuilder}
+            handleReplacePromptInBuilder={handleReplacePromptInBuilder}
+            handleAddBuilderPromptToBuilder={handleAddBuilderPromptToBuilder}
             handleEditSavedPrompt={handleSavedPromptAction}
             handleDeleteSavedPrompt={handleDeleteSavedPrompt}
             handlePromptAction={handleSavedPromptAction}

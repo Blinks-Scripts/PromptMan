@@ -13,16 +13,18 @@ import { safeUUID } from '../utilities/safeUUID';
 import { ButtonBorderWrapper } from './ButtonBorderWrapper';
 import { CompletionOptions, maxCompletionTokensRange, MaxCompletionTokensValue, ReasoningEffortLevel, reasoningEffortLevels, temperatureRange, TemperatureValue, VerbosityLevel, verbosityLevels } from '../models/CompletionOptionType';
 import { handleSendChatCompletion } from '../utilities/handleSendChatCompletion';
+import { useAuth } from '../common/AuthContext';
 
-const TOKEN = process.env.REACT_APP_OPEN_AI_KEY;
+const getLMStudioModels = async (TOKEN?: string) => {
+  const headers = {
+    'Authorization': `Bearer ${TOKEN ?? ""}`,
+    'Content-Type': 'application/json'
+  };
 
-const getLMStudioModels = async () => {
   try {
     const response = await fetch(endpoints["LM Studio"].models.url, {
       method: endpoints["LM Studio"].models.method,
-      headers: {
-        'Content-Type': 'application/json'
-      },
+      headers
     });
     if (!response.ok ) {
       throw new Error('Network response was not ok');
@@ -78,14 +80,6 @@ export const AIProviderSelection = ({aiProviders, aiProvider, handleSetAiProvide
           ))}
         </select>
       </ButtonBorderWrapper>
-      {
-        false &&
-        aiProvider === "OpenAI" &&
-        <div>
-          <label className='feature-label' htmlFor="model">API Key</label>
-          <input type="text" id="model" value={TOKEN} onChange={(e) => {}} />
-        </div>
-      }
     </div>
   )
 }
@@ -373,8 +367,9 @@ export function PromptTesting(
   const [aOutputPrompt, setAOutputPrompt] = React.useState<Prompt>({} as Prompt);
   const [bOutputPrompt, setBOutputPrompt] = React.useState<Prompt>({} as Prompt);
 
-
   const [stream, setStream] = React.useState<any>([]);
+
+  const { api } = useAuth();
 
   const handletSetCompletionOptionsA = (optionsPatch: Partial<CompletionOptions>) => {
     console.log("optionsPatch: ", optionsPatch);
@@ -398,17 +393,18 @@ export function PromptTesting(
       isEdited: false
     }
     if ( side === "a" ) {
-      const output = await handleSendChatCompletion(preparedPrompt, aiSelectionA.model, endpoints[aiSelectionA.provider as AIProvider].default, completionOptionsA, TOKEN as string);
+      const output = await handleSendChatCompletion(preparedPrompt, aiSelectionA.model, endpoints[aiSelectionA.provider as AIProvider].default, completionOptionsA, api[aiSelectionA.provider].token as string);
       return output;
     } else {
-      const output = await handleSendChatCompletion(preparedPrompt, aiSelectionB.model, endpoints[aiSelectionB.provider as AIProvider].default, completionOptionsB, TOKEN as string);
+      const output = await handleSendChatCompletion(preparedPrompt, aiSelectionB.model, endpoints[aiSelectionB.provider as AIProvider].default, completionOptionsB, api[aiSelectionB.provider].token as string);
       return output;
     }
   }
 
   const getModels = async (aiProvider: AIProvider) => {
+    const TOKEN = api[aiProvider].token;
     if (aiProvider === "LM Studio") {
-      return await getLMStudioModels();
+      return await getLMStudioModels(TOKEN as string);
     } else if ( aiProvider === "OpenAI" ) {
       return await getOpenAIModels(TOKEN as string);
     }

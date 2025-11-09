@@ -18,6 +18,8 @@
   --color-feature-gradient: linear-gradient(135deg, var(--color-main-bg-base), transparent);
   --color-feature-border: var(--color-accent);
   --color-accent-gradient: linear-gradient(90deg, var(--color-accent), var(--color-accent-transition-color));
+  --color-neutral-opacity: rgba(255, 255, 255, 0.2);
+  --color-neutral-opacity-gradient: linear-gradient(90deg, var(--color-neutral-opacity), transparent);
   --system-prompt-bg: rgb(94, 94, 94, 0.7);
   --assistant-prompt-bg: rgba(236, 172, 70, 0.6);
   --user-prompt-bg: rgba(114, 248, 165, 0.3);
@@ -92,6 +94,11 @@ body, main {
   will-change: transform;
 }
 
+.glassy-bg {
+  background: linear-gradient(175deg, rgba(255, 255, 255, 0.1), transparent);
+  border-radius: 0.5rem;
+}
+
 /* simple components */
 .container {
   display: flex;
@@ -101,6 +108,56 @@ body, main {
   width: 100%;
   height: 100%;
   box-sizing: border-box;
+}
+/* <div className="modal-overlay" style={{position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", zIndex: 999, backgroundColor: "rgba(0,0,0,0.5)"}}>
+<div className="modal" style={{position: "absolute", top: "10%", left: "10%", right: "10%", bottom: "10%", transform: "translate(-50%, -50%)", backgroundColor: "var(--color-main-bg-base)", padding: "1rem", borderRadius: "0.5rem", boxShadow: "0 4px 8px 0 rgba(0,0,0,0.2)"}}> */
+.modal {
+  position: fixed;
+  top: 10%;
+  left: 10%;
+  right: 10%;
+  bottom: 10%;
+  background: var(--color-main-bg-base);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.modal-overlay {
+  position: fixed;
+  height: 100vh;
+  width: 100vw;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 998;
+}
+
+#settings-modal-content {
+  min-width: 75%;
+  box-sizing: border-box;
+}
+
+.settings-modal-menu-option {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  align-items: center;
+  padding: 0.5rem;
+  margin: 0.25rem;
+  border-radius: var(--wrapper-radius);
+  background: transparent;
+  transition: all 0.3s ease-in-out;
+}
+
+.settings-modal-menu-option:hover {
+  background: var(--color-neutral-opacity-gradient);
 }
 
 .button-border-wrapper {
