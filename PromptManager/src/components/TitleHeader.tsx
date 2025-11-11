@@ -4,7 +4,7 @@ import { ButtonBorderWrapper } from "./ButtonBorderWrapper";
 import { useState } from "react";
 
 export function TitleHeader({ openSettingsModal }: { openSettingsModal: () => void }) {
-  const { auth, openAuthWindow, signOut } = useAuth();
+  const { auth, signIn: openAuthWindow, signOut } = useAuth();
   const title = "PromptMan";
 
   return (

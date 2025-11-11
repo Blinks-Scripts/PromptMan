@@ -31,6 +31,7 @@ chrome.runtime.onMessage.addListener((req, sender, sendResponse) => {
         token: token || null,
         error: chrome.runtime.lastError?.message || null,
       };
+      console.log("Sending token response:", msg);
       // Send the response separately by ID
       chrome.runtime.sendMessage(msg);
     });

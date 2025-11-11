@@ -9,6 +9,7 @@ type AuthUser = {
     id: string;
     email: string;
   };
+  subscription: "free" | "premium" | "premium+";
   token: string;
   valid: boolean;
 };
@@ -25,7 +26,7 @@ type AuthContextType = {
   },
   signOut: () => void
   setAuth: React.Dispatch<React.SetStateAction<AuthUser>>,
-  openAuthWindow: (provider: string) => void
+  signIn: (provider: string) => void
 };
 
 const defaultAuthContext = {
@@ -34,6 +35,7 @@ const defaultAuthContext = {
       id: "",
       email: ""
     },
+    subscription: "" as "free",
     token: "",
     valid: false
   },
@@ -49,9 +51,9 @@ const defaultAuthContext = {
     "OpenAI": () => {},
     "LM Studio": () => {}
   },
+  signIn: () => {},
   signOut: () => {},
   setAuth: () => {},
-  openAuthWindow: () => {}
 }
 
 const AuthContext = createContext<AuthContextType>(defaultAuthContext);
@@ -129,6 +131,7 @@ export function AuthProvider({ children }: {children: React.ReactNode}) {
     (async () => {
       try {
         const profile = await fetchGoogleProfile(token);
+        const subscription = (() => "free" as "free")();
         console.log("Got profile:", profile);
         setAuth(prev => ({
           ...prev,
@@ -136,6 +139,7 @@ export function AuthProvider({ children }: {children: React.ReactNode}) {
             id: profile.sub,
             email: profile.email
           },
+          subscription,
           valid: true
         }));
       } catch (err) {
@@ -146,6 +150,7 @@ export function AuthProvider({ children }: {children: React.ReactNode}) {
             id: "",
             email: ""
           },
+          subscription: "free",
           token: "",
           valid: false
         }));
@@ -161,7 +166,7 @@ export function AuthProvider({ children }: {children: React.ReactNode}) {
     handleUpdateProfile(token);
   }
 
-  const openAuthWindow = (provider: string) => {
+  const signIn = (provider: string) => {
     const id = safeUUID(); // unique message ID
 
     // Listen for the matching response
@@ -179,7 +184,7 @@ export function AuthProvider({ children }: {children: React.ReactNode}) {
   }
 
   return (
-    <AuthContext.Provider value={{ auth, signOut, setAuth, api, apiTokenSetters, openAuthWindow }}>
+    <AuthContext.Provider value={{ auth, signOut, setAuth, api, apiTokenSetters, signIn }}>
       {children}
     </AuthContext.Provider>
   );
