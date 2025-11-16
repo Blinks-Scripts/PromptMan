@@ -1,11 +1,11 @@
 import express from "express";
-import { getGoogleUserInfo } from "./getGoogleUserInfo.js";
+import { main } from "./main.js";
 
 const app = express();
 app.use(express.json());
 
-app.post("/", async (req, res) => {
-  await getGoogleUserInfo(req, res);
+app.all("/", async (req, res) => {
+  return await main(req, res);
 });
 
 const PORT = process.env.PORT || 8080;

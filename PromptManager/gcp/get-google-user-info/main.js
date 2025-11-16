@@ -1,4 +1,4 @@
-export const getGoogleUserInfo = async (req, res) => {
+export const main = async (req, res) => {
   const userAuthToken = req.headers["user-auth-token"]?.split("Bearer ")[1];
   if (!userAuthToken) {
     return res.status(400).send('Missing auth token');
