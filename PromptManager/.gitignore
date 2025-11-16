@@ -1,8 +1,10 @@
 /dist
 dist
 .env
+*.log
 .firebase-config.*
 node_modules
 node_modules/
 /node_modules
 /node_modules/
+package-lock.json

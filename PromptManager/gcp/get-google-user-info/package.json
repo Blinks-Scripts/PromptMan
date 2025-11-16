@@ -1,0 +1,16 @@
+{
+  "name": "get-google-user-info",
+  "version": "1.0.0",
+  "description": "Cloud Run service to get an auth object from a google user bearer token",
+  "main": "entry.js",
+  "type": "module",
+  "scripts": {
+    "start": "node entry.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
