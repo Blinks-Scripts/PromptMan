@@ -8,10 +8,10 @@ export const main = async (req, res) => {
   try {
     // Fetch user info from Google
     const authHeaders = { Authorization: `Bearer ${userAuthToken}` };
-    const authResponse = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { authHeaders });
+    const authResponse = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: authHeaders });
 
     if (authResponse.status === 401) {
-      res.status(401).send("Unauthorized: token invalid or expired");
+      return res.status(401).send("Unauthorized: token invalid or expired");
     }
     if (!authResponse.ok) {
       const txt = await authResponse.text();
@@ -19,11 +19,13 @@ export const main = async (req, res) => {
     }
 
     const payload = await authResponse.json();
+    console.log("payload: ", payload);
+    console.log("payload.email: ", payload.email);
 
-    res.status(200).send({auth: payload, token: userAuthToken});
+    return res.status(200).send({auth: payload, token: userAuthToken});
 
   } catch (error) {
     console.error(error);
-    res.status(500).send(error.message);
+    return res.status(500).send(error.message);
   }
 }

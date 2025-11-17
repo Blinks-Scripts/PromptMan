@@ -6,13 +6,17 @@ import { ColorPickers } from "./ColorPickers";
 
 export const menuOptions = [
   "api-keys",
-  "profile"
+  // "profile",
+  "settings",
+  "account",
 ] as const;
 
 export const menuOptionsLabels = {
   "api-keys": "API Keys",
-  "profile": "Profile",
-}
+  // "profile": "Profile",
+  "settings": "Settings",
+  "account": "Account",
+} as const;
 
 export type MenuOption = typeof menuOptions[number];
 
@@ -80,7 +84,7 @@ const ApiKeyEntry = ({provider, handleSaveAPIKey}: {provider: AIProvider, handle
 
 export const SettingsModal = ({closeSettingsModal}: {closeSettingsModal: () => void}) => {
   const [selectedOption, setSelectedOption] = useState<MenuOption>("api-keys");
-  const { apiTokenSetters } = useAuth();
+  const { auth, apiTokenSetters, signUp, signIn, signOut } = useAuth();
 
   const handleSetSelectedOption = (option: MenuOption) => {
     console.log("Selected option: ", option);
@@ -98,6 +102,60 @@ export const SettingsModal = ({closeSettingsModal}: {closeSettingsModal: () => v
       }
       apiTokenSetters[provider](token);
   }
+
+  const handleSignUpClick = () =>
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      console.log("sign up clicked");
+      signUp();
+    }
+
+  const handleSignInClick = () =>
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      console.log("sign in clicked");
+      signIn("google");
+    }
+
+  const handleSignOutClick = () =>
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      console.log("sign out clicked");
+      signOut();
+    }
+
+  const handleRedirect = async () => {
+    const url = new URL("https://create-checkout-session-178656249961.us-central1.run.app/");
+    const productId = "prod_TQbMtjJYr7GJFd";
+    const userAuthToken = auth.token;
+    const data = {
+      productId
+    };
+    const options = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "user-auth-token": `Bearer ${userAuthToken}`
+      },
+      body: JSON.stringify(data),
+    };
+    const response = await fetch(url, options);
+    if (!response.ok) {
+      throw new Error(`Failed to create checkout session: ${response.status}`);
+    }
+    const responseData = (await response.json());
+    if (responseData.url !== undefined) {
+      const checkoutUrl = responseData.url;
+      window.open(checkoutUrl, "_blank");
+    }
+  }
+
+  const handleGetPremiumClick = () =>
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      console.log("get premium clicked");
+      if (!auth.valid || !auth.token) {
+        window.alert("Please sign in first");
+        return;
+      }
+      handleRedirect();
+    }
 
   return (
     <div className="modal-overlay">
@@ -146,9 +204,9 @@ export const SettingsModal = ({closeSettingsModal}: {closeSettingsModal: () => v
                 )
               }
               {
-                selectedOption === "profile"
+                selectedOption === "settings"
                 && <div>
-                  Profile
+                  Settings
                   {/* color pickers */}
                   <div
                     style={{ display: "block" }}
@@ -156,6 +214,51 @@ export const SettingsModal = ({closeSettingsModal}: {closeSettingsModal: () => v
                     className="row"
                   >
                     <ColorPickers />
+                  </div>
+                </div>
+              }
+              {
+                selectedOption === "account"
+                && <div>
+                  Account
+                  {/* color pickers */}
+                  <div
+                    style={{ display: "block" }}
+                    // style={{ display: "none" }}
+                    className="row"
+                  >
+                    <ButtonBorderWrapper>
+                      <button
+                        className="button"
+                        onClick={handleSignUpClick()}
+                      >
+                        Sign Up
+                      </button>
+                    </ButtonBorderWrapper>
+                    <ButtonBorderWrapper>
+                      <button
+                        className="button"
+                        onClick={handleSignInClick()}
+                      >
+                        Sign In
+                      </button>
+                    </ButtonBorderWrapper>
+                    <ButtonBorderWrapper>
+                      <button
+                        className="button"
+                        onClick={handleSignOutClick()}
+                      >
+                        Sign Out
+                      </button>
+                    </ButtonBorderWrapper>
+                    <ButtonBorderWrapper>
+                      <button
+                        className="button"
+                        onClick={handleGetPremiumClick()}
+                      >
+                        Get Premium Subscription
+                      </button>
+                    </ButtonBorderWrapper>
                   </div>
                 </div>
               }

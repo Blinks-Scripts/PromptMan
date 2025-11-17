@@ -1,20 +1,26 @@
 import Stripe from 'stripe';
 import config from './config.js';
+import { guardProductId, guardValidProduct, guardOnAuth, getSubscriptionLevel, guardOnPOST } from './utilities.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
-import { guardProductId, guardValidProduct, guardOnAuth } from './utilities.js';
-
 export const main = async (req, res) => {
-
+  guardOnPOST(req, res);
   const {auth, userAuthToken} = await guardOnAuth(req, res);
   const productId = guardProductId(req, res);
-  const { priceId } = await guardValidProduct(productId);
+  console.log("checking out productId: ", productId);
+  const { priceId } = await guardValidProduct(productId, stripe, res);
+  console.log("checking out priceId: ", priceId);
+  const { email, active, level, status } = await getSubscriptionLevel(userAuthToken);
+  console.log("got current subscription: ", { email, active, level, status });
+  if (active) {
+    return res.status(400).json({ message: "User already has an active subscription" });
+  }
 
   try {
     const userMetaData = {
       userAuthToken,
-      user: auth,
+      email: auth.email,
       application: config.gcp.projectId,
     };
 
@@ -30,10 +36,10 @@ export const main = async (req, res) => {
       }
     });
 
-    res.status(200).json({url: session.url});
+    return res.status(200).json({url: session.url});
 
   } catch (err) {
     console.error(err);
-    res.status(500).send('Stripe error');
+    return res.status(500).send('Stripe error');
   }
 };

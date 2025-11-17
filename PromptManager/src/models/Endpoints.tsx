@@ -19,6 +19,12 @@ export type Endpoints = {
 
 
 export const endpoints = {
+  cloud: {
+    signup: {
+      url: "https://create-free-user-178656249961.us-central1.run.app",
+      method: "POST"
+    }
+  },
   "OpenAI": {
     models: {
       url: "https://api.openai.com/v1/models",

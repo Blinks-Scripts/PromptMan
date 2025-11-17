@@ -15,20 +15,16 @@ export const main = async (req, res) => {
     const { auth } = await guardOnAuth(req, res);
     const email = auth.email;
 
+    // Check if user already exists (doc ID = email)
     const usersRef = db.collection("users");
-    const snapshot = await usersRef.where("email", "==", email).limit(1).get();
+    const userDoc = await usersRef.doc(email).get();
+    const active = userDoc.data().subscription_active ?? null;
+    const level = userDoc.data().subscription_level || null;
+    const status = userDoc.data().subscription_status || null;
 
-    if (snapshot.empty) {
-      console.log(`No user found for ${email}`);
-      return res.json({ email, subscriptionLevel: null });
-    }
-
-    const userDoc = snapshot.docs[0];
-    const subscriptionLevel = userDoc.data().subscription || null;
-
-    res.status(200).json({ email, subscriptionLevel });
+    return res.status(200).json({ email, active, level, status });
   } catch (err) {
     console.error(err);
-    res.status(500).send("Internal error");
+    return res.status(500).send("Internal error");
   }
 }
