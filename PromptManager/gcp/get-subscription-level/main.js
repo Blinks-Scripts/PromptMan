@@ -1,9 +1,7 @@
 import { initializeApp, applicationDefault } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { OAuth2Client } from "google-auth-library";
 import { guardOnAuth } from "./utilities.js";
 
-const client = new OAuth2Client();
 const app = initializeApp({
     credential: applicationDefault(),
     projectId: "prompt-man-gcp"

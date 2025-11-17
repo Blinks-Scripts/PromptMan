@@ -144,6 +144,8 @@ export const SettingsModal = ({closeSettingsModal}: {closeSettingsModal: () => v
     if (responseData.url !== undefined) {
       const checkoutUrl = responseData.url;
       window.open(checkoutUrl, "_blank");
+    } else {
+      window.alert("Failed to create checkout session: " + responseData.message);
     }
   }
 
